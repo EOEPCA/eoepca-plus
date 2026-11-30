@@ -20,13 +20,13 @@ zoo:
 zoofpm:
   image:
     repository: ghcr.io/eoepca/eoepca-plus/zoo-project-slurm
-    tag: dru-19f3c4ee-slurm.0.1.0
+    tag: dru-c0ad8e47-slurm.0.1.0
 zookernel:
   env:
     ZOO_OUTPUT_FORMAT: "stac-collection"
   image:
     repository: ghcr.io/eoepca/eoepca-plus/zoo-project-slurm
-    tag: dru-19f3c4ee-slurm.0.1.0
+    tag: dru-c0ad8e47-slurm.0.1.0
 
 customConfig:
   main:

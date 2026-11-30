@@ -11,11 +11,13 @@ spec:
   sources:
     - repoURL: https://zoo-project.github.io/charts/
       chart: zoo-project-dru
-      targetRevision: 0.10.4
+      targetRevision: 0.12.2
       helm:
         releaseName: zoo-project-dru-slurm
         valueFiles:
           - $values/argocd/eoepca/zoo-dru-slurm/parts/values-zoo.yaml
+          # Temporary, see the header of the file.
+          - $values/argocd/eoepca/zoo-dru-slurm/parts/values-zoo-security-service.yaml
     - repoURL: https://github.com/EOEPCA/eoepca-plus
       targetRevision: deploy-develop
       ref: values

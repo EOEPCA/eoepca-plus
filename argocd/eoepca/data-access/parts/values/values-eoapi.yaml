@@ -163,8 +163,8 @@ stac:
       ENABLE_TRANSACTIONS_EXTENSIONS: "TRUE"
       STAC_FASTAPI_TITLE: "EOEPCA STAC API"
       STAC_FASTAPI_DESCRIPTION: "A STAC Catalog for the Earth Observation Exploitation Platform Common Architecture (EOEPCA)"
-      # replicas×2 workers×2 pools×3 = 24–60 conn (read+write pools when transactions enabled)
-      WEB_CONCURRENCY: "2"
+      # replicas×1 worker×2 pools×3 = 12–30 conn (read+write pools when transactions enabled)
+      WEB_CONCURRENCY: "1"
       DB_MIN_CONN_SIZE: "1"
       DB_MAX_CONN_SIZE: "3"
     resources:

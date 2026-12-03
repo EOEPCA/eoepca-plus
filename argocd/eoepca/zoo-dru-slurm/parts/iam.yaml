@@ -50,6 +50,10 @@ spec:
       - policyEnforcementMode: ENFORCING
         decisionStrategy: UNANIMOUS
         keepDefaults: false
+        # The gateway plugin authz-keycloak (lazy_load_paths) looks up the resource of each
+        # path through the Keycloak Protection API. Without this, Keycloak answers
+        # "Remote management is disabled" and every protected request fails with 503.
+        allowRemoteResourceManagement: true
 ---
 apiVersion: client.keycloak.m.crossplane.io/v1alpha1
 kind: ProtocolMapper

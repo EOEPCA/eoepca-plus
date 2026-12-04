@@ -12,7 +12,7 @@ clusterAdminRoleName: view
 # "git clone -b").
 cookiecutter:
   templateUrl: https://github.com/Vorkosik/zoo-slurm.git
-  templateBranch: v0.1.0
+  templateBranch: v0.1.1
 
 zoo:
   openapi:

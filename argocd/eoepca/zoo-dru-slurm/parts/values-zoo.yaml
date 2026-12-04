@@ -55,9 +55,9 @@ customConfig:
       cwl_engine=cwltool
       cwl_engine_args=--singularity
       minimum_uid=1000
-    # Runner for the dismiss of a job (DELETE /jobs/{id}). Read by a runDismiss that
-    # dispatches to the runner; the chart's own runDismiss only knows the WES and
-    # Calrissian runners, so a dismiss does not yet cancel the Slurm job.
+    # Runner for the dismiss of a job (DELETE /jobs/{id}). runDismiss in
+    # values-zoo-security-service.yaml hands the dismiss to this runner, which cancels the
+    # Slurm job for the requesting user.
     runner: |-
       class=zoo_slurm_runner.SlurmRestRunner
 

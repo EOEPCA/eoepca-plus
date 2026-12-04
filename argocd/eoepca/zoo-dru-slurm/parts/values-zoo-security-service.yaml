@@ -1,13 +1,18 @@
 # Temporary override of files/zoo-project/security_service.py of chart zoo-project-dru 0.12.2.
+# The file below is the chart's file with two additions, each marked with a comment:
 #
-# Since chart 0.12.0, securityIn() replaces conf["auth_env"] with {user, cwd}. This drops the
-# user's token ("jwt") and claims that the JWT service stored there. The Slurm runner needs the
-# token for the token exchange, and the service template reads it too. The file below is the
-# chart's file with one change: auth_env is updated instead of replaced (marked with a comment
-# in securityIn()). The namespace check of the chart is unchanged.
+# 1. securityIn(): auth_env is updated instead of replaced. Since chart 0.12.0, securityIn()
+#    replaces conf["auth_env"] with {user, cwd}. This drops the user's token ("jwt") and claims
+#    that the JWT service stored there. The Slurm runner needs the token for the token exchange,
+#    and the service template reads it too. Reported upstream as ZOO-Project/charts#33, with a
+#    pull request for the same change.
+# 2. runDismiss(): if the [runner] section names a runner class (values-zoo.yaml, customConfig),
+#    the dismiss of a job (DELETE /jobs/{id}) goes to that runner's dismiss(), which cancels the
+#    Slurm job for the requesting user. The chart's own runDismiss only knows the WES and
+#    Calrissian runners. Without a [runner] section the chart's behaviour is unchanged.
 #
-# Reported upstream as ZOO-Project/charts#33, with a pull request for the same change.
-# Remove this file (and its entry in app-zoo-dru-core.yaml) when a chart release contains the fix.
+# The namespace check of the chart is unchanged.
+# Remove this file (and its entry in app-zoo-dru-core.yaml) when a chart release contains both.
 # The content is rendered with tpl, like the chart's own file.
 files:
   zooProject:
@@ -313,6 +318,28 @@ files:
           from pycalrissian.context import CalrissianContext
 
           zoo.info(f"runDismiss {str(conf['lenv'])}!")
+          # Runners that are not WES or Calrissian: if the deployment names its runner in the [runner]
+          # section (class=module.Class), that runner's dismiss() cancels the backend job. The kernel has
+          # usually deleted the job's files already, so the runner must find the job by itself.
+          runner_class = conf.get("runner", {}).get("class")
+          if runner_class:
+              try:
+                  import importlib
+                  import yaml
+                  module_name, class_name = runner_class.rsplit(".", 1)
+                  cls = getattr(importlib.import_module(module_name), class_name)
+                  process_id = json.loads(inputs["param"]["value"])["processID"]
+                  user = conf.get("auth_env", {}).get("user")
+                  cwl_path = os.path.join(conf["servicesNamespace"]["path"], user, process_id, "app-package.cwl")
+                  with open(cwl_path) as f:
+                      cwl = yaml.safe_load(f)
+                  zoo.info(f"runDismiss: {runner_class}.dismiss() for job {conf['lenv'].get('gs_usid')}")
+                  runner = cls(cwl=cwl, conf=conf, inputs={}, outputs={}, execution_handler=None)
+                  return runner.dismiss()
+              except Exception as e:
+                  zoo.error(f"runDismiss with {runner_class}: {type(e).__name__}: {e}")
+                  conf["lenv"]["message"] = f"dismiss through {runner_class} failed"
+                  return zoo.SERVICE_FAILED
           try:
               import configparser
               lenv_path=os.path.join(

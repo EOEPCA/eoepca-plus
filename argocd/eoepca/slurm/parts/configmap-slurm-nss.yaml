@@ -11,6 +11,10 @@
 # token claim `sun`. Home is /tmp because the workers have no home directories.
 # zoo-poll is the account of the ZOO polling client (zoo-dru-slurm/parts/iam.yaml,
 # fixed claim sun=zoo-poll): it reads job states and has no login shell.
+#
+# slurmctld reads these files only when its pod starts. With every edit here,
+# increase controller.metadata.annotations."eoepca.org/slurm-nss-revision" in
+# values-slurm.yaml in the same commit, so that the operator replaces the pod.
 apiVersion: v1
 kind: ConfigMap
 metadata:

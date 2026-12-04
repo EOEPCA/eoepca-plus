@@ -67,6 +67,14 @@ controller:
     image:
       repository: ghcr.io/slinkyproject/slurmctld
       tag: 26.05.4-ubuntu26.04
+  # slurm-nss is mounted with subPath, so a running slurmctld never sees an
+  # update of the ConfigMap. The chart copies these annotations into the pod
+  # template of the Controller, and a new value makes the operator replace the
+  # pod (about 15 s without slurmctld). Increase the value with every edit of
+  # configmap-slurm-nss.yaml, in the same commit.
+  metadata:
+    annotations:
+      eoepca.org/slurm-nss-revision: "1"
   podSpec:
     volumes:
       - name: slurm-nss

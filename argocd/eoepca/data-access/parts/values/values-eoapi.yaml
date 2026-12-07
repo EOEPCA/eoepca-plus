@@ -56,9 +56,20 @@ raster:
   enabled: true
   backend: stacapi
   stacapi:
+    # EOEPCA module on top of the stock image (parts/titiler-stacapi/eoepca_raster.py):
+    # forwards the caller's token to stac-auth-proxy and reads s3://ws-*/ assets
+    # through one of the caller's workspace Data S3 endpoints with the caller's
+    # token (own/member workspaces, extra buckets and granted buckets).
+    command:
+      - "uvicorn"
+      - "eoepca_raster:app"
+      - "--host=$(HOST)"
+      - "--port=$(PORT)"
     envVars:
       # Tiles may be user-specific: never cache them in shared caches
       TITILER_STACAPI_API_CACHECONTROL: "private, no-store"
+      PYTHONPATH: "/opt/eoepca"
+      EOEPCA_WS_DATA_DOMAIN: "lab.develop-v2.eoepca.org"
   metrics:
     enabled: true
     serviceMonitor:
@@ -93,6 +104,15 @@ raster:
       DB_MAX_CONN_SIZE: "5"
     envSecrets:
       - data-access
+    # Whole-ConfigMap volume (no subPath) so updates reach the running pod
+    extraVolumes:
+      - name: eoepca-raster
+        configMap:
+          name: titiler-stacapi-eoepca
+    extraVolumeMounts:
+      - name: eoepca-raster
+        mountPath: /opt/eoepca
+        readOnly: true
     resources:
       requests:
         memory: "3072Mi"

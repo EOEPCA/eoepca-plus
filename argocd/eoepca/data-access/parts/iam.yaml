@@ -42,6 +42,12 @@ spec:
         resolution: Required
     defaultScopes:
       - profile
+      # `roles` adds resource_access.<client>.roles and, via its "audience resolve"
+      # mapper, aud=<client> for those clients. With fullScopeAllowed this makes
+      # eoapi tokens valid at the user's workspace Data S3 endpoints
+      # (aud=ws-<name>, ws_access|ws_admin|ws_api), which eoAPI raster uses to
+      # read workspace data on the user's behalf.
+      - roles
 ---
 apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
 kind: ClientOptionalScopes

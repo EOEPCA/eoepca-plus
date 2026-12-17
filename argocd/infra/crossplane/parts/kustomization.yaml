@@ -8,3 +8,4 @@ resources:
   - ss-minio-secret.yaml
   - functions.yaml
   - rbac.yaml
+  - datalab-rbac.yaml

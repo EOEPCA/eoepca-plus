@@ -73,11 +73,11 @@ patches:
         name: kube-prometheus-stack
         annotations: {argocd.argoproj.io/sync-wave: "-10"}
   - target:
-      group: pkg.internal
+      group: versioneer.at
       kind: Storage
       name: ^loki$
     patch: |-
-      apiVersion: pkg.internal/v1beta1
+      apiVersion: versioneer.at/v1
       kind: Storage
       metadata:
         name: loki

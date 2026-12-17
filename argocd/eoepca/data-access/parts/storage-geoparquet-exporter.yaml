@@ -1,9 +1,14 @@
-apiVersion: pkg.internal/v1beta1
+apiVersion: versioneer.at/v1
 kind: Storage
 metadata:
   name: geoparquet-exporter
   namespace: data-access
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
+  crossplane:
+    compositionRef:
+      name: storage-minio
   buckets:
   - bucketName: geoparquet-exporter
   credentialsRollover:

@@ -118,8 +118,8 @@ spec:
           selfMonitor:
             enabled: true
           metricLabelsAllowlist:
-            - namespaces=[training.educates.dev/environment.name,training.educates.dev/session.name]
-            - pods=[training.educates.dev/environment.name,training.educates.dev/session.name]
+            - namespaces=[datalabs.versioneer.at/name,datalabs.versioneer.at/namespace]
+            - pods=[app,vcluster.loft.sh/managed-by]
           rbac:
             extraRules:
               - apiGroups:
@@ -132,7 +132,7 @@ spec:
                   - list
                   - watch
               - apiGroups:
-                  - pkg.internal
+                  - versioneer.at
                 resources:
                   - storages
                 verbs:
@@ -253,8 +253,8 @@ spec:
                               driver: [driver]
                               deletionpolicy: [deletionPolicy]
                   - groupVersionKind:
-                      group: pkg.internal
-                      version: v1beta1
+                      group: versioneer.at
+                      version: v1
                       kind: Storage
                     metricNamePrefix: workspace_managed_data
                     labelsFromPath:

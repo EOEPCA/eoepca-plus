@@ -1,9 +1,9 @@
 apiVersion: apiextensions.crossplane.io/v1beta1
 kind: EnvironmentConfig
 metadata:
-  name: datalab-educates
+  name: datalab
   labels:
-    datalabs.pkg.internal/name: datalab-educates
+    datalabs.versioneer.at/name: datalab
   annotations:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
     argocd.argoproj.io/sync-wave: "80"
@@ -11,16 +11,15 @@ data:
   datalab:
     responseTTL: 5m
   database:
+    operatorNamespace: infra
+    storageClassName: nfs-retain
+    snapshotClassName: csi-nfs-snapshots
     tlsRoute:
       parentName: eoepca-public
       parentNamespace: gateway
       sectionName: https
-  defaults:
-    overallQuota:
-      storage: 30Gi
-    quota:
-      budget: x-large
-      storage: 8Gi
+  overallQuota:
+    storage: 30Gi
   httpRoute:
     enableS3: true
     enabled: true
@@ -29,6 +28,10 @@ data:
     parentNamespace: gateway
     sectionName: workspaces-https
   iam:
+    exportLoginClientId: eoapi
+    s3ExportsScopeRef:
+      name: eoepca-s3-exports
+      namespace: workspace
     extraAudiences:
       - workspace-api
     internalURL: http://iam-core-keycloak-operator-service.iam.svc.cluster.local:8080/realms/eoepca
@@ -68,18 +71,27 @@ data:
         targetPodSelector:
           matchLabels:
             app.kubernetes.io/name: package-r
+      - namespace: gateway
+        podSelector:
+          matchLabels:
+            gateway.envoyproxy.io/owning-gateway-name: eoepca-public
+            gateway.envoyproxy.io/owning-gateway-namespace: gateway
+        targetPodSelector:
+          matchLabels:
+            cnpg.io/podRole: instance
+        ports:
+          - port: 5432
+            protocol: TCP
     podCIDRs:
       - 10.42.0.0/16
     serviceCIDR: 10.43.0.0/16
-  packages:
-    - files:
-        - image:
-            url: ghcr.io/versioneer-tech/educates-extension-packages/awscli:v2.29.0
-      name: awscli
-    - files:
-        - image:
-            url: ghcr.io/versioneer-tech/educates-extension-packages/rclone:v1.71.0
-      name: rclone
+  packageR:
+    enabled: true
+    readOnlyMount: false
+  images:
+    packageR: ghcr.io/versioneer-tech/package-r:vnext.1.4.1@sha256:3c6625d53046a864458d623183789a6a671ceec1fe9248e0c42ea63ed1d644e2
+  registry:
+    enabled: true
   storage:
     endpoint: https://minio.develop-v2.eoepca.org
     forcePathStyle: "true"
@@ -87,6 +99,13 @@ data:
     region: eoepca-demo
     secretNamespace: workspace
     type: s3
+  volumes:
+    storageClasses:
+      allowed:
+        - nfs-retain
+        - managed-nfs-storage-retain
+      default: nfs-retain
+    snapshotClassName: csi-nfs-snapshots
   vcluster:
     backingStore:
       database:
@@ -97,6 +116,4 @@ data:
             - --datastore-max-open-connections=2
             - --datastore-max-idle-connections=1
     storage: 3Gi
-    storageClasses:
-      allowed:
-        - managed-nfs-storage-retain
+    storageClassName: managed-nfs-storage-retain

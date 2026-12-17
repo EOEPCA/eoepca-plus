@@ -25,56 +25,40 @@ spec:
               )
             )
             or on (workspace) (0 * workspace_info)
-        # Map workspace and session names onto namespaces.
+        # Map each Datalab runtime namespace to its workspace.
         - record: workspace_namespace_info
           expr: |
-            max by (namespace, workspace, session) (
-              label_replace(
-                label_replace(
-                  kube_namespace_labels{
-                    namespace=~"ws-.*",
-                    label_training_educates_dev_environment_name!=""
-                  },
-                  "workspace", "$1", "label_training_educates_dev_environment_name", "(.+)"
-                ),
-                "session", "$1", "label_training_educates_dev_session_name", "(.*)"
-              )
-            )
-            or on (namespace)
             max by (namespace, workspace) (
               label_replace(
-                kube_namespace_created{namespace=~"ws-.*"} > bool 0,
-                "workspace", "$1", "namespace", "(.+)"
+                kube_namespace_labels{
+                  label_datalabs_versioneer_at_namespace="workspace",
+                  label_datalabs_versioneer_at_name!=""
+                },
+                "workspace", "$1", "label_datalabs_versioneer_at_name", "(.+)"
               )
-              and on (workspace) workspace_info
             )
-        # Map workload pods to their workspace sessions.
-        - record: workspace_session_workload_info
+        # Include each virtual control plane and its synced workload Pods.
+        - record: workspace_vcluster_workload_info
           expr: |
-            max by (namespace, pod, workspace, session) (
+            max by (namespace, pod, vcluster) (
               label_replace(
-                label_replace(
-                  kube_pod_labels{
-                    namespace=~"ws-.*",
-                    label_training_educates_dev_environment_name!="",
-                    label_training_educates_dev_session_name!=""
-                  },
-                  "workspace", "$1", "label_training_educates_dev_environment_name", "(.+)"
-                ),
-                "session", "$1", "label_training_educates_dev_session_name", "(.+)"
+                kube_pod_labels{label_vcluster_loft_sh_managed_by=~"vcluster-.+"},
+                "vcluster", "$1", "label_vcluster_loft_sh_managed_by", "vcluster-(.+)"
+              )
+              or
+              label_replace(
+                kube_pod_labels{label_app=~"vcluster-.+"},
+                "vcluster", "$1", "label_app", "vcluster-(.+)"
               )
             )
-            or on (namespace, pod)
-            (
-              max by (namespace, pod) (kube_pod_info{namespace=~"ws-.*"})
-              * on (namespace) group_left (workspace, session)
-              workspace_namespace_info{session!=""}
-            )
-        # Identify workshop runtime pods for each session.
-        - record: workspace_session_pod_info
+            * on (namespace) group_left (workspace) workspace_namespace_info
+        # Count virtual clusters from their control-plane Pods.
+        - record: workspace_vcluster_pod_info
           expr: |
-            workspace_session_workload_info
-            and on (namespace, pod)
-            max by (namespace, pod) (
-              kube_pod_container_info{namespace=~"ws-.*", container="workshop"}
+            max by (namespace, pod, vcluster) (
+              label_replace(
+                kube_pod_labels{label_app=~"vcluster-.+"},
+                "vcluster", "$1", "label_app", "vcluster-(.+)"
+              )
             )
+            * on (namespace) group_left (workspace) workspace_namespace_info

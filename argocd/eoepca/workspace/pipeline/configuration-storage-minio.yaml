@@ -6,5 +6,5 @@ metadata:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
     argocd.argoproj.io/sync-wave: "100"    
 spec:
-  package: ghcr.io/versioneer-tech/provider-storage/minio:0.5.1
+  package: ghcr.io/versioneer-tech/provider-storage/minio:1.0.0-rc.5@sha256:e498fe6efc1f291673253ec03ac5ff22f4a1a3467666b28379e78b73a196cf46
   skipDependencyResolution: true

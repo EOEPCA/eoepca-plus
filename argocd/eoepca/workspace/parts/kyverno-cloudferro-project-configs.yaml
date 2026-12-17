@@ -51,7 +51,7 @@ spec:
           metadata:
             name: storage-cloudferro-(( variables.projectId ))
             labels:
-              storages.pkg.internal/name: storage-cloudferro-(( variables.projectId ))
+              storages.versioneer.at/name: storage-cloudferro-(( variables.projectId ))
           data:
             storage:
               responseTTL: 5m

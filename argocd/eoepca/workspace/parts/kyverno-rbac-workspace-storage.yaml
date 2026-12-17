@@ -7,6 +7,6 @@ metadata:
   labels:
     rbac.kyverno.io/aggregate-to-reports-controller: "true"
 rules:
-  - apiGroups: [pkg.internal]
+  - apiGroups: [versioneer.at]
     resources: [storages]
     verbs: [get, list, watch]

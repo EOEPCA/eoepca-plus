@@ -7,3 +7,4 @@ resources:
   - configuration-datalab.yaml
   - environmentconfig-datalab.yaml
   - environmentconfig-storage-minio.yaml
+  - keycloak-s3-exports.yaml

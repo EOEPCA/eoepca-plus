@@ -1,0 +1,113 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workspace-r
+  namespace: workspace
+  labels:
+    app.kubernetes.io/name: workspace-r
+    app.kubernetes.io/instance: workspace-r
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: workspace-r
+      app.kubernetes.io/instance: workspace-r
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: workspace-r
+        app.kubernetes.io/instance: workspace-r
+      annotations:
+        prometheus.io/scrape: "true"
+    spec:
+      serviceAccountName: workspace-r
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: workspace-r
+          image: ghcr.io/versioneer-tech/workspace-r:v1.0.0-rc.6@sha256:6941b5e9232eee47c35a3d8e7bf586f1efd5c7ca4ec844c12ef0e1f94d7f4da6
+          imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          ports:
+            - name: http
+              containerPort: 8181
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /probe
+              port: http
+            initialDelaySeconds: 10
+            timeoutSeconds: 2
+            periodSeconds: 3
+            failureThreshold: 1
+          livenessProbe:
+            httpGet:
+              path: /probe
+              port: http
+            initialDelaySeconds: 20
+            timeoutSeconds: 2
+            periodSeconds: 8
+            failureThreshold: 1
+          env:
+            - name: GUNICORN_WORKERS
+              value: "4"
+            - name: GUNICORN_CMD_ARGS
+              value: "--forwarded-allow-ips=*"
+            - name: PREFIX_FOR_NAME
+              value: ws
+            - name: USE_VCLUSTER
+              value: "true"
+            - name: UI_MODE
+              value: ui
+            # Runtime files must use a writable filesystem.
+            - name: TMPDIR
+              value: /dev/shm
+            - name: prometheus_multiproc_dir
+              value: /dev/shm
+            - name: XDG_RUNTIME_DIR
+              value: /dev/shm
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: workspace-r
+  namespace: workspace
+  labels:
+    app.kubernetes.io/name: workspace-r
+    app.kubernetes.io/instance: workspace-r
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  selector:
+    app.kubernetes.io/name: workspace-r
+    app.kubernetes.io/instance: workspace-r
+  ports:
+    - name: http
+      port: 8181
+      targetPort: http
+      protocol: TCP

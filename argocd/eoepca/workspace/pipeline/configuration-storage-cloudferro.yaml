@@ -6,5 +6,5 @@ metadata:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
     argocd.argoproj.io/sync-wave: "100"
 spec:
-  package: ghcr.io/versioneer-tech/provider-storage/cloudferro:0.5.1
+  package: ghcr.io/versioneer-tech/provider-storage/cloudferro:1.0.0-rc.5@sha256:179b0271b1aad6c6fcf63ebfde723b5809feafd84471a401c5556a23e4129f05
   skipDependencyResolution: true

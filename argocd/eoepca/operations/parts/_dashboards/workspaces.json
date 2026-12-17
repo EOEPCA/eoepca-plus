@@ -103,7 +103,7 @@
     },
     {
       "id": 2,
-      "title": "Running workspace sessions",
+      "title": "Running virtual clusters",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -115,7 +115,7 @@
         "w": 4,
         "h": 4
       },
-      "description": "Each session counts once while its runtime pod is running.",
+      "description": "Each virtual cluster counts once while its control-plane Pod is running.",
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -134,7 +134,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(count by(workspace) (max by(workspace,session) (workspace_session_pod_info{workspace=~\"${workspace:regex}\"} * on(namespace,pod) group_left() max by(namespace,pod) (kube_pod_status_phase{phase=\"Running\"} == 1))) or on(workspace) (0 * workspace_info{workspace=~\"${workspace:regex}\"}))",
+          "expr": "sum(count by(workspace) (max by(workspace,vcluster) (workspace_vcluster_pod_info{workspace=~\"${workspace:regex}\"} * on(namespace,pod) group_left() max by(namespace,pod) (kube_pod_status_phase{phase=\"Running\"} == 1))) or on(workspace) (0 * workspace_info{workspace=~\"${workspace:regex}\"}))",
           "instant": true,
           "range": false,
           "format": "table",
@@ -393,7 +393,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Running sessions"
+              "options": "Running virtual clusters"
             },
             "properties": [
               {
@@ -493,7 +493,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "count by(workspace) (max by(workspace,session) (workspace_session_pod_info{workspace=~\"${workspace:regex}\"} * on(namespace,pod) group_left() max by(namespace,pod) (kube_pod_status_phase{phase=\"Running\"} == 1))) or on(workspace) (0 * workspace_info{workspace=~\"${workspace:regex}\"})",
+          "expr": "count by(workspace) (max by(workspace,vcluster) (workspace_vcluster_pod_info{workspace=~\"${workspace:regex}\"} * on(namespace,pod) group_left() max by(namespace,pod) (kube_pod_status_phase{phase=\"Running\"} == 1))) or on(workspace) (0 * workspace_info{workspace=~\"${workspace:regex}\"})",
           "instant": true,
           "range": false,
           "format": "table",
@@ -571,7 +571,7 @@
           "id": "filterFieldsByName",
           "options": {
             "include": {
-              "pattern": "^(workspace|session|session_key|Value #[A-Z])$"
+              "pattern": "^(workspace|vcluster|vcluster_key|Value #[A-Z])$"
             }
           }
         },
@@ -591,8 +591,8 @@
             },
             "renameByName": {
               "workspace": "Workspace",
-              "session": "Session",
-              "Value #B": "Running sessions",
+              "vcluster": "Virtual cluster",
+              "Value #B": "Running virtual clusters",
               "Value #C": "Buckets",
               "Value #D": "CPU",
               "Value #E": "Memory",
@@ -724,7 +724,7 @@
     },
     {
       "id": 10,
-      "title": "Running workspace sessions",
+      "title": "Running virtual clusters",
       "type": "table",
       "datasource": {
         "type": "prometheus",
@@ -736,7 +736,7 @@
         "w": 24,
         "h": 7
       },
-      "description": "CPU and memory include session workloads. Shared services count once in workspace totals.",
+      "description": "CPU and memory include virtual control planes and synced workloads. Shared services count once in workspace totals.",
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -788,7 +788,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "label_join((max by(workspace,session) (workspace_session_pod_info{workspace=~\"${workspace:regex}\"} * on(namespace,pod) group_left() max by(namespace,pod) (kube_pod_status_phase{phase=\"Running\"} == 1))), \"session_key\", \" / \", \"workspace\", \"session\")",
+          "expr": "label_join((max by(workspace,vcluster) (workspace_vcluster_pod_info{workspace=~\"${workspace:regex}\"} * on(namespace,pod) group_left() max by(namespace,pod) (kube_pod_status_phase{phase=\"Running\"} == 1))), \"vcluster_key\", \" / \", \"workspace\", \"vcluster\")",
           "instant": true,
           "range": false,
           "format": "table",
@@ -801,7 +801,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "label_join((sum by(workspace,session) (sum by(namespace,pod) (rate(container_cpu_usage_seconds_total{namespace=~\"ws-.*\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\"}[$__rate_interval])) * on(namespace,pod) group_left(workspace,session) workspace_session_workload_info{workspace=~\"${workspace:regex}\"}) and on(workspace,session) (max by(workspace,session) (workspace_session_pod_info{workspace=~\"${workspace:regex}\"} * on(namespace,pod) group_left() max by(namespace,pod) (kube_pod_status_phase{phase=\"Running\"} == 1)))), \"session_key\", \" / \", \"workspace\", \"session\")",
+          "expr": "label_join((sum by(workspace,vcluster) (sum by(namespace,pod) (rate(container_cpu_usage_seconds_total{namespace=~\"ws-.*\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\"}[$__rate_interval])) * on(namespace,pod) group_left(workspace,vcluster) workspace_vcluster_workload_info{workspace=~\"${workspace:regex}\"}) and on(workspace,vcluster) (max by(workspace,vcluster) (workspace_vcluster_pod_info{workspace=~\"${workspace:regex}\"} * on(namespace,pod) group_left() max by(namespace,pod) (kube_pod_status_phase{phase=\"Running\"} == 1)))), \"vcluster_key\", \" / \", \"workspace\", \"vcluster\")",
           "instant": true,
           "range": false,
           "format": "table",
@@ -814,7 +814,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "label_join((sum by(workspace,session) (sum by(namespace,pod) (container_memory_working_set_bytes{namespace=~\"ws-.*\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\"}) * on(namespace,pod) group_left(workspace,session) workspace_session_workload_info{workspace=~\"${workspace:regex}\"}) and on(workspace,session) (max by(workspace,session) (workspace_session_pod_info{workspace=~\"${workspace:regex}\"} * on(namespace,pod) group_left() max by(namespace,pod) (kube_pod_status_phase{phase=\"Running\"} == 1)))), \"session_key\", \" / \", \"workspace\", \"session\")",
+          "expr": "label_join((sum by(workspace,vcluster) (sum by(namespace,pod) (container_memory_working_set_bytes{namespace=~\"ws-.*\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",container!=\"\",container!=\"POD\"}) * on(namespace,pod) group_left(workspace,vcluster) workspace_vcluster_workload_info{workspace=~\"${workspace:regex}\"}) and on(workspace,vcluster) (max by(workspace,vcluster) (workspace_vcluster_pod_info{workspace=~\"${workspace:regex}\"} * on(namespace,pod) group_left() max by(namespace,pod) (kube_pod_status_phase{phase=\"Running\"} == 1)))), \"vcluster_key\", \" / \", \"workspace\", \"vcluster\")",
           "instant": true,
           "range": false,
           "format": "table",
@@ -832,7 +832,7 @@
         {
           "id": "joinByField",
           "options": {
-            "byField": "session_key",
+            "byField": "vcluster_key",
             "mode": "outer"
           }
         },
@@ -840,7 +840,7 @@
           "id": "filterFieldsByName",
           "options": {
             "include": {
-              "pattern": "^(session_key|Value #[BC])$"
+              "pattern": "^(vcluster_key|Value #[BC])$"
             }
           }
         },
@@ -849,12 +849,12 @@
           "options": {
             "excludeByName": {},
             "indexByName": {
-              "session_key": 0,
+              "vcluster_key": 0,
               "Value #B": 1,
               "Value #C": 2
             },
             "renameByName": {
-              "session_key": "Workspace / session",
+              "vcluster_key": "Workspace / virtual cluster",
               "Value #B": "CPU",
               "Value #C": "Memory"
             }
@@ -1097,7 +1097,7 @@
           "id": "filterFieldsByName",
           "options": {
             "include": {
-              "pattern": "^(workspace|session|session_key|Value #[A-Z])$"
+              "pattern": "^(workspace|vcluster|vcluster_key|Value #[A-Z])$"
             }
           }
         },
@@ -1117,7 +1117,7 @@
             },
             "renameByName": {
               "workspace": "Workspace",
-              "session": "Session",
+              "vcluster": "Virtual cluster",
               "Value #B": "Requests",
               "Value #C": "Presign successes",
               "Value #D": "Presign failures",

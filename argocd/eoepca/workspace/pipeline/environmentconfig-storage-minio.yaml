@@ -3,7 +3,7 @@ kind: EnvironmentConfig
 metadata:
   name: storage-minio
   labels:
-    storages.pkg.internal/name: storage-minio
+    storages.versioneer.at/name: storage-minio
   annotations:
     argocd.argoproj.io/sync-wave: "80"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true

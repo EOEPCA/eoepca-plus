@@ -1,0 +1,42 @@
+apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
+kind: ClientScope
+metadata:
+  name: eoepca-s3-exports
+  namespace: workspace
+  annotations:
+    argocd.argoproj.io/sync-wave: "80"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: provider-keycloak
+  forProvider:
+    realmId: eoepca
+    name: s3_exports
+    includeInTokenScope: true
+---
+apiVersion: client.keycloak.m.crossplane.io/v1alpha1
+kind: ProtocolMapper
+metadata:
+  name: eoepca-s3-exports-audience
+  namespace: workspace
+  annotations:
+    argocd.argoproj.io/sync-wave: "80"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  providerConfigRef:
+    kind: ProviderConfig
+    name: provider-keycloak
+  forProvider:
+    realmId: eoepca
+    clientScopeIdRef:
+      name: eoepca-s3-exports
+      policy:
+        resolution: Required
+        resolve: Always
+    name: s3-exports-audience
+    protocol: openid-connect
+    protocolMapper: oidc-audience-resolve-mapper
+    config:
+      access.token.claim: "true"
+      introspection.token.claim: "true"

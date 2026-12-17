@@ -20,7 +20,7 @@ spec:
             uri: /workspaces
             ret_code: 302
       backends:
-        - serviceName: workspace-api
+        - serviceName: workspace-r
           servicePort: 8181
     - name: workspace-api-no-auth
       match:
@@ -31,7 +31,7 @@ spec:
           - "/probe*"
           - "/ui*"
       backends:
-        - serviceName: workspace-api
+        - serviceName: workspace-r
           servicePort: 8181
       plugins: []
     - name: workspace-api-debug
@@ -41,7 +41,7 @@ spec:
         paths:
           - /debug*
       backends:
-        - serviceName: workspace-api
+        - serviceName: workspace-r
           servicePort: 8181
       plugins:
         - name: openid-connect
@@ -68,7 +68,7 @@ spec:
           - /docs*
           - /openapi.json*
       backends:
-        - serviceName: workspace-api
+        - serviceName: workspace-r
           servicePort: 8181
     - name: workspace-api-auth
       match:
@@ -77,7 +77,7 @@ spec:
         paths:
           - /*
       backends:
-        - serviceName: workspace-api
+        - serviceName: workspace-r
           servicePort: 8181
       plugins:
         - name: openid-connect

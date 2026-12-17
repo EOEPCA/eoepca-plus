@@ -13,6 +13,7 @@ resources:
   - knative-operator
   - strimzi-operator
   - apisix
+  - app-cnpg.yaml
   - pgo
   - mongodb-operator
   - redis-operator
@@ -68,7 +69,7 @@ patches:
           argocd.argoproj.io/sync-wave: "-40"
   - target:
       kind: Application
-      name: ^(crossplane|eso-core|knative-operator|kyverno|pgo|strimzi-kafka-operator|trivy)$
+      name: ^(cnpg|crossplane|eso-core|knative-operator|kyverno|pgo|strimzi-kafka-operator|trivy)$
     patch: |
       apiVersion: argoproj.io/v1alpha1
       kind: Application

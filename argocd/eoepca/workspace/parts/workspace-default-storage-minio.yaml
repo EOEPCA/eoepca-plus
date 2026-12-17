@@ -15,9 +15,9 @@ spec:
   matchConstraints:
     resourceRules:
       - apiGroups:
-          - pkg.internal
+          - versioneer.at
         apiVersions:
-          - v1beta1
+          - v1
         operations:
           - CREATE
           - UPDATE
@@ -26,16 +26,17 @@ spec:
   matchConditions:
     - name: workspace-namespace
       expression: object.metadata.namespace == "workspace"
+    - name: composition-is-omitted
+      expression: >-
+        !has(object.spec.crossplane) ||
+        (!has(object.spec.crossplane.compositionRef) &&
+         !has(object.spec.crossplane.compositionSelector))
   reinvocationPolicy: Never
   mutations:
     - patchType: ApplyConfiguration
       applyConfiguration:
         expression: >-
-          has(object.spec.crossplane) &&
-          (has(object.spec.crossplane.compositionRef) ||
-           has(object.spec.crossplane.compositionSelector))
-          ? Object{}
-          : Object{
+          Object{
             spec: Object.spec{
               crossplane: Object.spec.crossplane{
                 compositionSelector: Object.spec.crossplane.compositionSelector{

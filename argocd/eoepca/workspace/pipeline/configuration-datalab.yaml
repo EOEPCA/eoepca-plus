@@ -1,10 +1,10 @@
 apiVersion: pkg.crossplane.io/v1
 kind: Configuration
 metadata:
-  name: datalab-educates
+  name: datalab
   annotations:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
     argocd.argoproj.io/sync-wave: "100"
 spec:
-  package: ghcr.io/versioneer-tech/provider-datalab:0.12.5
+  package: ghcr.io/versioneer-tech/provider-datalab:1.0.0-rc.8@sha256:5bd4c794a18bc026bb15dfd87813b957f35d909da2cb3001ffda01166520d040
   skipDependencyResolution: true

@@ -53,7 +53,7 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 6,
+        "w": 8,
         "h": 4
       },
       "id": 5,
@@ -121,9 +121,9 @@
         "overrides": []
       },
       "gridPos": {
-        "x": 6,
+        "x": 8,
         "y": 0,
-        "w": 6,
+        "w": 8,
         "h": 4
       },
       "id": 7,
@@ -191,9 +191,9 @@
         "overrides": []
       },
       "gridPos": {
-        "x": 12,
+        "x": 16,
         "y": 0,
-        "w": 6,
+        "w": 8,
         "h": 4
       },
       "id": 8,
@@ -231,76 +231,6 @@
       "type": "stat"
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "Trivy access findings for the selected severity. Roles follow the namespace filter. ClusterRoles cover the whole cluster. No data means the scanner cannot be collected. Zero does not prove scan coverage.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          },
-          "decimals": 0,
-          "noValue": "No data"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
-        "h": 4
-      },
-      "id": 26,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto",
-        "wideLayout": true
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "(sum((max by (namespace,resource_kind,resource_name,name,severity) (trivy_role_rbacassessments{namespace=~\"$namespace\",severity=~\"$severity\"}) or max by (resource_kind,resource_name,name,severity) (trivy_clusterrole_clusterrbacassessments{severity=~\"$severity\"}))) or vector(0)) and on() (min(up{job=\"trivy-operator\"}) == 1)",
-          "instant": true,
-          "range": false,
-          "refId": "A",
-          "format": "time_series",
-          "legendFormat": "Findings"
-        }
-      ],
-      "title": "Cluster access",
-      "type": "stat"
-    },
-    {
       "id": 34,
       "type": "timeseries",
       "title": "Image vulnerabilities trend",
@@ -312,7 +242,7 @@
       "gridPos": {
         "x": 0,
         "y": 4,
-        "w": 6,
+        "w": 8,
         "h": 7
       },
       "fieldConfig": {
@@ -403,9 +333,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 6,
+        "x": 8,
         "y": 4,
-        "w": 6,
+        "w": 8,
         "h": 7
       },
       "fieldConfig": {
@@ -496,9 +426,9 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 12,
+        "x": 16,
         "y": 4,
-        "w": 6,
+        "w": 8,
         "h": 7
       },
       "fieldConfig": {
@@ -580,99 +510,6 @@
       ]
     },
     {
-      "id": 37,
-      "type": "timeseries",
-      "title": "Cluster access trend",
-      "description": "Trivy access findings for the selected severity. Roles follow the namespace filter. ClusterRoles cover the whole cluster. Same count as the number above, over the selected period. Changes can result from fixes, new scan results, workload changes, or missing reports. Collection failures leave gaps.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 4,
-        "w": 6,
-        "h": 7
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "unit": "short",
-          "decimals": 0,
-          "min": 0,
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "stepAfter",
-            "lineWidth": 2,
-            "fillOpacity": 5,
-            "showPoints": "never",
-            "spanNulls": false,
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            },
-            "axisLabel": ""
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "noValue": "No data"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true,
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "lastNotNull",
-            "diff"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "(sum((max by (namespace,resource_kind,resource_name,name,severity) (trivy_role_rbacassessments{namespace=~\"$namespace\",severity=~\"$severity\"}) or max by (resource_kind,resource_name,name,severity) (trivy_clusterrole_clusterrbacassessments{severity=~\"$severity\"}))) or vector(0)) and on() (min(up{job=\"trivy-operator\"}) == 1)",
-          "legendFormat": "Findings",
-          "instant": false,
-          "range": true,
-          "refId": "A"
-        }
-      ]
-    },
-    {
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -741,8 +578,8 @@
       "gridPos": {
         "x": 0,
         "y": 11,
-        "w": 6,
-        "h": 14
+        "w": 8,
+        "h": 22
       },
       "id": 21,
       "options": {
@@ -890,10 +727,10 @@
         ]
       },
       "gridPos": {
-        "x": 6,
+        "x": 8,
         "y": 11,
-        "w": 6,
-        "h": 14
+        "w": 8,
+        "h": 22
       },
       "id": 29,
       "options": {
@@ -979,6 +816,188 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "description": "Failed check types for the selected namespaces and severity. Counts show affected resources per check, not container occurrences. The finding total above can count the same check in several containers.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "minWidth": 70
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severity"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Critical": {
+                        "color": "red",
+                        "text": "Critical"
+                      },
+                      "High": {
+                        "color": "orange",
+                        "text": "High"
+                      },
+                      "Medium": {
+                        "color": "yellow",
+                        "text": "Medium"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Problem"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 200
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severity"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Resources"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 11,
+        "w": 8,
+        "h": 8
+      },
+      "id": 41,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Resources",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by (config_audit_id,config_audit_title,severity) (max by (namespace,resource_kind,resource_name,config_audit_id,config_audit_title,severity) (trivy_configaudits_info{namespace=~\"$namespace\",severity=~\"$severity\",config_audit_success=\"false\"})) and on() (min(up{job=\"trivy-operator\"}) == 1)",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "format": "table"
+        }
+      ],
+      "title": "Workload configuration types",
+      "type": "table",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "config_audit_id": true
+            },
+            "renameByName": {
+              "config_audit_id": "Check ID",
+              "config_audit_title": "Problem",
+              "severity": "Severity",
+              "Value": "Resources"
+            },
+            "indexByName": {
+              "config_audit_title": 0,
+              "config_audit_id": 1,
+              "severity": 2,
+              "Value": 3
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Resources",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "description": "Workloads with Trivy configuration findings. Open the ConfigAuditReport for failed checks. Kyverno policy results are outside this count. Matches the severity and counting rules above.",
       "fieldConfig": {
         "defaults": {
@@ -1041,9 +1060,9 @@
         ]
       },
       "gridPos": {
-        "x": 12,
-        "y": 11,
-        "w": 6,
+        "x": 16,
+        "y": 19,
+        "w": 8,
         "h": 14
       },
       "id": 31,
@@ -1126,164 +1145,13 @@
       ]
     },
     {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "Roles and ClusterRoles with Trivy access findings. ClusterRoles have no namespace and always cover the whole cluster. Open the RBAC assessment report for failed checks. Matches the severity and counting rules above.",
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "inspect": false,
-            "minWidth": 70
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": null
-              }
-            ]
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Severity"
-            },
-            "properties": [
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
-              },
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "Critical": {
-                        "color": "red",
-                        "text": "Critical"
-                      },
-                      "High": {
-                        "color": "orange",
-                        "text": "High"
-                      },
-                      "Medium": {
-                        "color": "yellow",
-                        "text": "Medium"
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 11,
-        "w": 6,
-        "h": 14
-      },
-      "id": 30,
-      "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
-        },
-        "showHeader": true,
-        "sortBy": [
-          {
-            "displayName": "Findings",
-            "desc": true
-          }
-        ]
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "editorMode": "code",
-          "expr": "((max by (namespace,resource_kind,resource_name,name,severity) (trivy_role_rbacassessments{namespace=~\"$namespace\",severity=~\"$severity\"}) or max by (resource_kind,resource_name,name,severity) (trivy_clusterrole_clusterrbacassessments{severity=~\"$severity\"})) > 0) and on() (min(up{job=\"trivy-operator\"}) == 1)",
-          "instant": true,
-          "range": false,
-          "refId": "A",
-          "format": "table"
-        }
-      ],
-      "title": "Cluster access details",
-      "type": "table",
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true,
-              "__name__": true,
-              "image_registry": true,
-              "name": true
-            },
-            "renameByName": {
-              "namespace": "Namespace",
-              "resource_kind": "Kind",
-              "resource_name": "Resource",
-              "name": "Report",
-              "image_registry": "Registry",
-              "image_repository": "Image",
-              "image_tag": "Tag",
-              "image_digest": "Digest",
-              "severity": "Severity",
-              "Value": "Findings"
-            },
-            "indexByName": {
-              "resource_name": 0,
-              "namespace": 1,
-              "resource_kind": 2,
-              "severity": 3,
-              "Value": 4
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "Findings",
-                "desc": true
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
       "id": 38,
       "type": "row",
       "title": "Scan health",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 33,
         "w": 24,
         "h": 1
       },
@@ -1321,8 +1189,8 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 26,
-        "w": 12,
+        "y": 34,
+        "w": 6,
         "h": 4
       },
       "id": 32,
@@ -1390,9 +1258,9 @@
         "overrides": []
       },
       "gridPos": {
-        "x": 12,
-        "y": 26,
-        "w": 12,
+        "x": 6,
+        "y": 34,
+        "w": 6,
         "h": 4
       },
       "id": 40,
@@ -1428,6 +1296,322 @@
       ],
       "title": "Metrics collection failures",
       "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Images with a known digest in regular or init containers of running Pods that lack a vulnerability or exposed-secret report in the same namespace.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 34,
+        "w": 6,
+        "h": 4
+      },
+      "id": 42,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "(count(max by (namespace, image_digest) (security_trivy_image_missing_scan_reports{namespace=~\"$namespace\"})) or vector(0)) and on() ((min(up{job=\"trivy-operator\"}) == 1) and on() (min(up{job=\"kube-state-metrics\"}) == 1))",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "format": "time_series",
+          "legendFormat": "Images missing scan reports"
+        }
+      ],
+      "title": "Images missing scan reports",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "UNKNOWN findings can include High or Critical vulnerabilities affected by Trivy Operator issue 3022. This check is independent of the severity filter. Counts use one report per namespace and image digest.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 34,
+        "w": 6,
+        "h": 4
+      },
+      "id": 43,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "(sum(max by (namespace,image_registry,image_repository,image_digest) (trivy_image_vulnerabilities{namespace=~\"$namespace\",severity=\"Unknown\"})) or vector(0)) and on() (min(up{job=\"trivy-operator\"}) == 1)",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "format": "time_series",
+          "legendFormat": "Unclassified image findings"
+        }
+      ],
+      "title": "Unclassified image findings",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Images with a known digest in regular or init containers of running Pods that lack a vulnerability or exposed-secret report in the same namespace.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "minWidth": 70
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 12,
+        "h": 10
+      },
+      "id": 44,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "security_trivy_image_missing_scan_reports{namespace=~\"$namespace\"} and on() ((min(up{job=\"trivy-operator\"}) == 1) and on() (min(up{job=\"kube-state-metrics\"}) == 1))",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "format": "table"
+        }
+      ],
+      "title": "Images missing scan reports",
+      "type": "table",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true
+            },
+            "renameByName": {
+              "namespace": "Namespace",
+              "image_spec": "Image",
+              "image_digest": "Digest"
+            },
+            "indexByName": {
+              "namespace": 0,
+              "image_spec": 1,
+              "image_digest": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Inspect these reports even when the shared filter selects Critical. Trivy Operator can lose a known severity when the scanner does not provide a source ID: https://github.com/aquasecurity/trivy-operator/issues/3022",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "minWidth": 70
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 38,
+        "w": 12,
+        "h": 10
+      },
+      "id": 45,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "(max by (namespace,image_registry,image_repository,image_digest) (trivy_image_vulnerabilities{namespace=~\"$namespace\",severity=\"Unknown\"}) > 0) and on() (min(up{job=\"trivy-operator\"}) == 1)",
+          "instant": true,
+          "range": false,
+          "refId": "A",
+          "format": "table"
+        }
+      ],
+      "title": "Unclassified image findings",
+      "type": "table",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "image_registry": true
+            },
+            "renameByName": {
+              "namespace": "Namespace",
+              "image_repository": "Image",
+              "image_digest": "Digest",
+              "Value": "Findings"
+            },
+            "indexByName": {
+              "namespace": 0,
+              "image_repository": 1,
+              "Value": 2,
+              "image_digest": 3
+            }
+          }
+        }
+      ]
     }
   ],
   "refresh": "30s",

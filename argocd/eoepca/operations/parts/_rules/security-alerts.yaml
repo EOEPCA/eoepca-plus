@@ -11,6 +11,20 @@ spec:
   groups:
     - name: security.trivy
       rules:
+        - record: security_trivy_image_missing_scan_reports
+          expr: |
+            max by (namespace, image_spec, image_digest) (
+              label_replace(
+                (kube_pod_container_info{image_id=~".*sha256:[a-f0-9]{64}"}
+                 or kube_pod_init_container_info{image_id=~".*sha256:[a-f0-9]{64}"})
+                and on (namespace, pod) (kube_pod_status_phase{phase="Running"} == 1),
+                "image_digest", "$1", "image_id", ".*(sha256:[a-f0-9]{64})"
+              )
+            )
+            unless on (namespace, image_digest)
+            (max by (namespace, image_digest) (trivy_image_vulnerabilities{image_digest!=""})
+              and on (namespace, image_digest)
+              max by (namespace, image_digest) (trivy_image_exposedsecrets{image_digest!=""}))
         - alert: TrivyCriticalImageVulnerabilities
           expr: sum(trivy_image_vulnerabilities{severity="Critical"}) > 0
           for: 30m
@@ -47,13 +61,35 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: Trivy reports failed {{ $labels.title }} compliance checks.
-            description: Check failed controls in the ClusterComplianceReport.
+            summary: Trivy reports failed {{ $labels.title }} guidance checks.
+            description: Review the matching ClusterComplianceReport. The RKE2 CIS assessment is separate from the Trivy NSA and PSS guidance profiles.
         - alert: TrivyComplianceMetricsMissing
           expr: absent(trivy_cluster_compliance)
           for: 1h
           labels:
             severity: warning
           annotations:
-            summary: Trivy compliance metrics are missing.
-            description: Check the Trivy Operator scrape target and ClusterComplianceReports.
+            summary: Trivy guidance metrics are missing.
+            description: Check the Trivy Operator scrape target and the NSA and PSS ClusterComplianceReports.
+        - alert: TrivyImageScanCoverageIncomplete
+          expr: |
+            count(max by (namespace, image_digest) (security_trivy_image_missing_scan_reports)) > 0
+            and on() (min(up{job="trivy-operator"}) == 1)
+            and on() (min(up{job="kube-state-metrics"}) == 1)
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: Running images have incomplete Trivy scan reports.
+            description: The Compliance dashboard lists {{ $value }} namespace and digest pairs missing vulnerability or exposed-secret reports, including init containers.
+        - alert: TrivyImageSeverityUnknown
+          expr: |
+            sum(max by (namespace, image_registry, image_repository, image_digest) (
+              trivy_image_vulnerabilities{severity="Unknown"}
+            )) > 0 and on() (min(up{job="trivy-operator"}) == 1)
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: Trivy image reports contain unclassified findings.
+            description: Review the Unclassified image findings panel. The Trivy Operator severity conversion issue can cause HIGH or CRITICAL findings to appear as UNKNOWN.

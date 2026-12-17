@@ -16,6 +16,8 @@ spec:
       releaseName: trivy-operator
       valuesObject:
         operator:
+          # The Compliance dashboard groups failed checks by type.
+          metricsConfigAuditInfo: true
           scanJobsConcurrentLimit: 4  # Default is 10
           clusterSbomCacheEnabled: true
           # Completed scan Jobs count against the concurrency limit until they

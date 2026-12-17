@@ -840,26 +840,21 @@
           "id": "filterFieldsByName",
           "options": {
             "include": {
-              "pattern": "^(workspace|session|session_key|Value #[A-Z])$"
+              "pattern": "^(session_key|Value #[BC])$"
             }
           }
         },
         {
           "id": "organize",
           "options": {
-            "excludeByName": {
-              "session_key": true,
-              "Value #A": true
-            },
+            "excludeByName": {},
             "indexByName": {
-              "workspace": 0,
-              "session": 1,
-              "Value #B": 2,
-              "Value #C": 3
+              "session_key": 0,
+              "Value #B": 1,
+              "Value #C": 2
             },
             "renameByName": {
-              "workspace": "Workspace",
-              "session": "Session",
+              "session_key": "Workspace / session",
               "Value #B": "CPU",
               "Value #C": "Memory"
             }

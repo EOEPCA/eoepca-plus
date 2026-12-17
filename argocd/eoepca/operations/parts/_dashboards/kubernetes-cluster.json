@@ -284,7 +284,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^Use / "
+              "options": "^(Value #[EG]|Use / (requests|limits))$"
             },
             "properties": [
               {
@@ -500,7 +500,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "^Use / "
+              "options": "^(Value #[EG]|Use / (requests|limits))$"
             },
             "properties": [
               {

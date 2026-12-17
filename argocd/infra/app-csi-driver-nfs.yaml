@@ -28,6 +28,11 @@ spec:
           - effect: NoSchedule
             key: CriticalAddonsOnly
             value: "true"
+        # Select this class explicitly for PVCs provisioned by the NFS CSI driver.
+        volumeSnapshotClass:
+          create: true
+          name: csi-nfs-snapshots
+          deletionPolicy: Delete
         storageClasses:
         - name: nfs-delete
           annotations:

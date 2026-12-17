@@ -48,6 +48,583 @@
   ],
   "panels": [
     {
+      "id": 300,
+      "type": "row",
+      "title": "Public STAC synthetic checks",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 301,
+      "type": "stat",
+      "title": "Healthy checkers (expected: 2)",
+      "description": "A checker must pass its last cycle and have a success within three minutes. Public collection, item and search reads only; ingestion, authorization and assets use separate smoke tests.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No metrics",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "green",
+                "value": 2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum((stac_synthetic_cycle_success{namespace=\"data-access\"} == 1) and on(namespace,pod) ((time() - stac_synthetic_last_success_timestamp_seconds{namespace=\"data-access\"}) < 180)) or vector(0)",
+          "legendFormat": "",
+          "range": false,
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 302,
+      "type": "stat",
+      "title": "Failed cycles (selected period)",
+      "description": "Failed cycles from both checker replicas. Counters start when each checker starts; this does not prove coverage before startup.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No metrics",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(increase(stac_synthetic_cycles_total{namespace=\"data-access\",result=\"failure\"}[$__range]))",
+          "legendFormat": "",
+          "range": false,
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 303,
+      "type": "stat",
+      "title": "Oldest checker success",
+      "description": "Age of the oldest last-success timestamp across the available checker replicas. Includes scrape delay.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No metrics",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 180
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "max(time() - (stac_synthetic_last_success_timestamp_seconds{namespace=\"data-access\"} > 0))",
+          "legendFormat": "",
+          "range": false,
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 304,
+      "type": "stat",
+      "title": "Large cycles (selected period)",
+      "description": "Every tenth cycle requests up to 100 items and 10 search results. The feature panel shows the actual response count.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 3
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No metrics",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum(increase(stac_synthetic_cycles_total{namespace=\"data-access\",scenario=\"large\",result=\"success\"}[$__range]))",
+          "legendFormat": "",
+          "range": false,
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Public HTTP request duration, including the response body. Histogram estimate over 30 minutes.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 8,
+        "h": 8
+      },
+      "id": 305,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95, sum by(le,operation,scenario) (rate(stac_synthetic_request_duration_seconds_bucket{namespace=\"data-access\",phase=\"total\"}[30m])))",
+          "legendFormat": "{{operation}} / {{scenario}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Synthetic request latency (p95)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Mean returned item count over 30 minutes, including repeated reads. Small requests use limit 3; large item/search requests use limits 100/10. Limits are maxima, not minimum collection sizes.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 8,
+        "h": 8
+      },
+      "id": 306,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by(operation,scenario) (rate(stac_synthetic_features_total{namespace=\"data-access\",operation=~\"items|search\"}[30m])) / sum by(operation,scenario) (rate(stac_synthetic_requests_total{namespace=\"data-access\",operation=~\"items|search\",result=\"success\"}[30m]))",
+          "legendFormat": "{{operation}} / {{scenario}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Features per response",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "Mean response bytes per request attempt over 30 minutes. Large scenarios run about every ten minutes. Use a 30-minute window or longer to see them.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 8
+      },
+      "id": 307,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.4.2",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "expr": "sum by(operation,scenario) (rate(stac_synthetic_response_bytes_total{namespace=\"data-access\"}[30m])) / sum by(operation,scenario) (rate(stac_synthetic_requests_total{namespace=\"data-access\"}[30m]))",
+          "legendFormat": "{{operation}} / {{scenario}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Response body size",
+      "type": "timeseries"
+    },
+    {
       "id": 200,
       "type": "row",
       "title": "APISIX ingress",
@@ -56,7 +633,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 0
+        "y": 12
       },
       "panels": []
     },
@@ -125,7 +702,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 1,
+        "y": 13,
         "w": 8,
         "h": 6
       },
@@ -236,7 +813,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 1,
+        "y": 13,
         "w": 8,
         "h": 6
       },
@@ -341,7 +918,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 1,
+        "y": 13,
         "w": 8,
         "h": 6
       },
@@ -386,7 +963,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 7
+        "y": 19
       },
       "panels": []
     },
@@ -420,7 +997,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 20,
         "w": 6,
         "h": 3
       },
@@ -494,7 +1071,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 8,
+        "y": 20,
         "w": 6,
         "h": 3
       },
@@ -564,7 +1141,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 8,
+        "y": 20,
         "w": 6,
         "h": 3
       },
@@ -638,7 +1215,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 8,
+        "y": 20,
         "w": 6,
         "h": 3
       },
@@ -743,7 +1320,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 23,
         "w": 8,
         "h": 6
       },
@@ -843,7 +1420,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 11,
+        "y": 23,
         "w": 8,
         "h": 6
       },
@@ -959,7 +1536,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 11,
+        "y": 23,
         "w": 8,
         "h": 6
       },
@@ -1037,7 +1614,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 17
+        "y": 29
       },
       "panels": []
     },
@@ -1071,7 +1648,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 30,
         "w": 6,
         "h": 3
       },
@@ -1145,7 +1722,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 18,
+        "y": 30,
         "w": 6,
         "h": 3
       },
@@ -1215,7 +1792,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 18,
+        "y": 30,
         "w": 6,
         "h": 3
       },
@@ -1289,7 +1866,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 18,
+        "y": 30,
         "w": 6,
         "h": 3
       },
@@ -1394,7 +1971,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 21,
+        "y": 33,
         "w": 8,
         "h": 6
       },
@@ -1505,7 +2082,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 21,
+        "y": 33,
         "w": 8,
         "h": 6
       },
@@ -1621,7 +2198,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 21,
+        "y": 33,
         "w": 8,
         "h": 6
       },

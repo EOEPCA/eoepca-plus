@@ -16,7 +16,10 @@ spec:
           expr: |-
             (min(up{job="kube-state-metrics"}) or vector(0))
             * (min(kube_state_metrics_last_config_reload_successful{job="kube-state-metrics",type="customresourceconfig"}) or vector(0))
-            * ((sum(increase({__name__=~"kube_state_metrics_(list|watch)_total",job="kube-state-metrics",resource="*unstructured.Unstructured",result="error"}[10m])) or vector(0)) == bool 0)
+            * (
+                (sum(increase(kube_state_metrics_list_total{job="kube-state-metrics",resource="*unstructured.Unstructured",result="error"}[10m])) or vector(0))
+                + (sum(increase(kube_state_metrics_watch_total{job="kube-state-metrics",resource="*unstructured.Unstructured",result="error"}[10m])) or vector(0))
+              == bool 0)
         # An empty inventory alone cannot prove that the snapshot API exists.
         - record: volumesnapshot:inventory_available
           expr: |-

@@ -6,6 +6,7 @@ resources:
   - route.yaml
   - eso-pgo.yaml
   - deployment-synthetic-api-check.yaml
+  - podmonitor-synthetic-api-check.yaml
   - servicemonitor-stac-auth-proxy.yaml
 
 configMapGenerator:
@@ -20,10 +21,9 @@ configMapGenerator:
     files:
       - eoapi.json=titiler-openeo/eoapi.json
   - name: synthetic-api-check-script
-    options:
-      disableNameSuffixHash: true
+    namespace: data-access
     files:
-      - check-stac.sh=synthetic-api-check/check-stac.sh
+      - check-stac.py=synthetic-api-check/check-stac.py
   - name: stac-manager-branding
     options:
       disableNameSuffixHash: true

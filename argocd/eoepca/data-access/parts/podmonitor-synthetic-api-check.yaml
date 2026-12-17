@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: synthetic-api-check
+  namespace: data-access
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: synthetic-api-check
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s

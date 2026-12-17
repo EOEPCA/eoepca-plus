@@ -660,7 +660,7 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "(rate(node_disk_write_time_seconds_total{job=\"node-exporter\",device!~\"loop.*|ram.*|fd.*|sr.*\"}[5m]) / clamp_min(rate(node_disk_writes_completed_total{job=\"node-exporter\",device!~\"loop.*|ram.*|fd.*|sr.*\"}[5m]), 0.001)) * on(instance) group_left(nodename) node_uname_info{job=\"node-exporter\",nodename=~\".*control.*\"}",
+          "expr": "(rate(node_disk_write_time_seconds_total{job=\"node-exporter\",device!~\"loop.*|ram.*|fd.*|sr.*\"}[5m]) / clamp_min(rate(node_disk_writes_completed_total{job=\"node-exporter\",device!~\"loop.*|ram.*|fd.*|sr.*\"}[5m]), 0.001)) * on(instance) group_left(nodename) max by(instance,nodename) (node_uname_info{job=\"node-exporter\",nodename=~\".*control.*\"})",
           "legendFormat": "{{device}}",
           "instant": false,
           "range": true,

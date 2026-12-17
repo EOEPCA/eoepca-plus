@@ -33,4 +33,7 @@ spec:
     - controlName: Host Ports
       images:
         - "*"
+      restrictedField: spec.containers[*].ports[*].hostPort
+      values:
+        - "9100"
     - controlName: Volume Types

@@ -222,3 +222,34 @@ spec:
           expr: stac_post_latency_500ms_burn_rate_1h > 14.4
           labels:
             severity: critical
+        - alert: STACSyntheticCheckFailed
+          expr: stac_synthetic_consecutive_failures{namespace="data-access"} >= 2
+          labels:
+            severity: warning
+          annotations:
+            dashboard: stac
+            dashboard_url: *stac-dashboard
+            summary: STAC synthetic check failed in consecutive cycles.
+            description: >-
+              Checker {{ $labels.pod }} has failed {{ $value }} consecutive cycles.
+              Check its request results and logs for the scenario, collection, and HTTP status.
+        - alert: STACSyntheticCheckStale
+          expr: time() - stac_synthetic_last_cycle_timestamp_seconds{namespace="data-access"} > 180
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            dashboard: stac
+            dashboard_url: *stac-dashboard
+            summary: STAC synthetic cycles have stopped.
+            description: Checker {{ $labels.pod }} has not completed a cycle for more than three minutes.
+        - alert: STACSyntheticMetricsMissing
+          expr: (count(stac_synthetic_cycle_success{namespace="data-access"}) or vector(0)) < 2
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            dashboard: stac
+            dashboard_url: *stac-dashboard
+            summary: Fewer than two STAC synthetic checkers report metrics.
+            description: Check the synthetic Deployment, its PodMonitor, and the Prometheus targets.

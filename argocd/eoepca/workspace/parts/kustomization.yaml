@@ -2,7 +2,6 @@
 resources:
   - workspace-r.yaml
   - workspace-r-rbac.yaml
-  - app-workspace-dependencies.yaml
   - app-workspace-pipeline.yaml
   - provider-storage-cloudferro.yaml
   - ss-provider-storage-cloudferro.yaml
@@ -11,7 +10,6 @@ resources:
   - workspace-default-storage-minio.yaml
   - kyverno-rbac-workspace-storage.yaml
   - kyverno-rbac-workspace-apisix.yaml
-  - kyverno-annotate-educates-ingresses.yaml
   - route.yaml
   - route-datalabs.yaml
   - iam.yaml
@@ -49,16 +47,6 @@ patches:
         annotations:
           argocd.argoproj.io/sync-wave: "-10"
           argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
-  - target:
-      group: argoproj.io
-      kind: Application
-      name: ^workspace-dependencies$
-    patch: |-
-      apiVersion: argoproj.io/v1alpha1
-      kind: Application
-      metadata:
-        name: workspace-dependencies
-        annotations: {argocd.argoproj.io/sync-wave: "0"}
   - target:
       group: argoproj.io
       kind: Application

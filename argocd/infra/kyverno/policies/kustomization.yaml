@@ -1,4 +1,5 @@
 resources:
+  - catalogue-pod-security.yaml
   - pod-security-restricted-audit.yaml
   - pod-security-exception-alloy.yaml
   - pod-security-exception-node-exporter.yaml

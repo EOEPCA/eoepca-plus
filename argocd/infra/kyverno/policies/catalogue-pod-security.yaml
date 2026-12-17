@@ -1,0 +1,50 @@
+# The catalogue chart does not expose Pod or container security contexts.
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: catalogue-pod-security
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: rm
+    objectSelector:
+      matchExpressions:
+        - key: io.kompose.service
+          operator: In
+          values: [pycsw, pycsw-protected]
+    resourceRules:
+      - apiGroups: [apps]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [deployments]
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          (has(object.spec.template.spec.securityContext) ? [] :
+            [JSONPatch{op: 'add', path: '/spec/template/spec/securityContext', value: {}}])
+          + [
+            JSONPatch{op: 'add', path: '/spec/template/spec/securityContext/runAsNonRoot', value: true},
+            JSONPatch{op: 'add', path: '/spec/template/spec/securityContext/runAsUser', value: 1000},
+            JSONPatch{op: 'add', path: '/spec/template/spec/securityContext/seccompProfile', value: {'type': 'RuntimeDefault'}}
+          ]
+          + object.spec.template.spec.containers.filter(c, !has(c.securityContext)).map(c,
+            JSONPatch{
+              op: 'add',
+              path: '/spec/template/spec/containers/' + string(object.spec.template.spec.containers.indexOf(c)) + '/securityContext',
+              value: {}
+            })
+          + object.spec.template.spec.containers.map(c,
+            JSONPatch{
+              op: 'add',
+              path: '/spec/template/spec/containers/' + string(object.spec.template.spec.containers.indexOf(c)) + '/securityContext/allowPrivilegeEscalation',
+              value: false
+            })
+          + object.spec.template.spec.containers.map(c,
+            JSONPatch{
+              op: 'add',
+              path: '/spec/template/spec/containers/' + string(object.spec.template.spec.containers.indexOf(c)) + '/securityContext/capabilities',
+              value: {'drop': ['ALL']}
+            })

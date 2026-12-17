@@ -49,12 +49,6 @@ spec:
                   uri: http://keep-backend.operations.svc.cluster.local:8080
                   rewriteTarget: /
                   passHostHeader: true
-                - id: websocket
-                  path: /websocket/
-                  uri: http://keep-websocket.operations.svc.cluster.local:6001
-                  rewriteTarget: /
-                  passHostHeader: true
-                  proxyWebSockets: true
                 - id: frontend
                   path: /
                   uri: http://keep-frontend.operations.svc.cluster.local:3000

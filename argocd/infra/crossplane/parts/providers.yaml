@@ -6,7 +6,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "12"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  package: xpkg.upbound.io/vshn/provider-minio:v0.4.5
+  package: xpkg.upbound.io/vshn/provider-minio:v0.4.5@sha256:7af4d9157ece100c28767942a1b61445b56cbb071abd71033a4c5947335ffff7
   runtimeConfigRef:
     name: provider-minio
 ---
@@ -18,7 +18,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "12"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  package: xpkg.upbound.io/crossplane-contrib/provider-kubernetes:v1.4.1
+  package: xpkg.upbound.io/crossplane-contrib/provider-kubernetes:v1.4.1@sha256:19bac959b88d49fee4f1b2cc76a085210a4663aff04a9d1a307ac7339e2ae82a
   runtimeConfigRef:
     name: provider-kubernetes
 ---
@@ -30,7 +30,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "12"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  package: ghcr.io/crossplane-contrib/provider-keycloak:v3.3.0
+  package: ghcr.io/crossplane-contrib/provider-keycloak:v3.3.1@sha256:56f58075dcf51003f40b57d6690dcb4f86f29a71e1ea1c8d33bc06b9b2d5a088
   runtimeConfigRef:
     name: provider-keycloak
 ---
@@ -42,7 +42,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "12"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  package: xpkg.upbound.io/crossplane-contrib/provider-openstack:v0.10.0
+  package: xpkg.upbound.io/crossplane-contrib/provider-openstack:v0.12.0@sha256:a2cf7da2d3da4a36eec5b0aeec07e1c2d9e2f09d0e2d60ad5de40635aea48ab7
   runtimeConfigRef:
     name: provider-openstack
 ---
@@ -54,6 +54,19 @@ metadata:
     argocd.argoproj.io/sync-wave: "12"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  package: xpkg.upbound.io/upbound/provider-aws-s3:v2.7.2
+  package: xpkg.upbound.io/upbound/provider-aws-s3:v2.10.0@sha256:d4f6fc2326d5f08b0b69ac9bce0f21b369af84a81a05097f4f8ecb8fbcd6bdac
+  skipDependencyResolution: true
   runtimeConfigRef:
     name: provider-aws-s3
+---
+apiVersion: pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: upbound-provider-family-aws
+  annotations:
+    argocd.argoproj.io/sync-wave: "12"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  package: xpkg.upbound.io/upbound/provider-family-aws:v2.10.0@sha256:760bf7ebcab50dc1ffa3260c21a37e3be19215310db70f4e4592312c217440f9
+  runtimeConfigRef:
+    name: upbound-provider-family-aws

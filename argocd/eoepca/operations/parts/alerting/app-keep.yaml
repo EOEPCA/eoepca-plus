@@ -41,6 +41,8 @@ spec:
             value: mysql+pymysql://root@keep-database:3306/keep
           - name: AUTH_TYPE
             value: OAUTH2PROXY
+          - name: PUSHER_DISABLED
+            value: "true"
           - name: KEEP_OAUTH2_PROXY_USER_HEADER
             value: x-forwarded-email
           - name: KEEP_OAUTH2_PROXY_ROLE_HEADER
@@ -186,26 +188,14 @@ spec:
             value: http://keep-backend.operations.svc.cluster.local:8080
           - name: AUTH_TYPE
             value: OAUTH2PROXY
+          - name: PUSHER_DISABLED
+            value: "true"
           - name: KEEP_OAUTH2_PROXY_USER_HEADER
             value: x-forwarded-email
           - name: KEEP_OAUTH2_PROXY_ROLE_HEADER
             value: x-forwarded-groups
         websocket:
-          podSecurityContext:
-            fsGroup: 1000
-            runAsGroup: 1000
-            runAsNonRoot: true
-            runAsUser: 1000
-            seccompProfile:
-              type: RuntimeDefault
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            runAsGroup: 1000
-            runAsNonRoot: true
-            runAsUser: 1000
+          enabled: false
         database:
           enabled: true
           mysql:

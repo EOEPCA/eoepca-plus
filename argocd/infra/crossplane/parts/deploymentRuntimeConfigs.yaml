@@ -21,6 +21,7 @@ spec:
             runtime: provider-minio
         spec:
           securityContext:
+            runAsNonRoot: true
             seccompProfile:
               type: RuntimeDefault
           containers:
@@ -64,6 +65,7 @@ spec:
         spec:
           serviceAccountName: provider-kubernetes
           securityContext:
+            runAsNonRoot: true
             seccompProfile:
               type: RuntimeDefault
           containers:
@@ -109,6 +111,7 @@ spec:
         spec:
           serviceAccountName: provider-keycloak
           securityContext:
+            runAsNonRoot: true
             seccompProfile:
               type: RuntimeDefault
           containers:
@@ -152,6 +155,9 @@ spec:
             runtime: function-environment-configs
         spec:
           securityContext:
+            # The image names its user; Kubernetes needs a numeric UID.
+            runAsNonRoot: true
+            runAsUser: 65532
             seccompProfile:
               type: RuntimeDefault
           containers:
@@ -185,6 +191,9 @@ spec:
             runtime: function-python
         spec:
           securityContext:
+            # The image names its user; Kubernetes needs a numeric UID.
+            runAsNonRoot: true
+            runAsUser: 65532
             seccompProfile:
               type: RuntimeDefault
           containers:
@@ -218,6 +227,9 @@ spec:
             runtime: function-auto-ready
         spec:
           securityContext:
+            # The image names its user; Kubernetes needs a numeric UID.
+            runAsNonRoot: true
+            runAsUser: 65532
             seccompProfile:
               type: RuntimeDefault
           containers:
@@ -250,8 +262,17 @@ spec:
           labels:
             runtime: provider-openstack
         spec:
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: package-runtime
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
               args:
                 - --poll=1m
               resources:
@@ -284,8 +305,17 @@ spec:
           labels:
             runtime: provider-aws-s3
         spec:
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: package-runtime
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
               args:
                 - --poll=1m
               resources:
@@ -294,4 +324,53 @@ spec:
                   memory: 128Mi
                 limits:
                   cpu: 500m
-                  memory: 512Mi
+                  memory: 1Gi
+---
+apiVersion: pkg.crossplane.io/v1beta1
+kind: DeploymentRuntimeConfig
+metadata:
+  name: upbound-provider-family-aws
+  annotations:
+    argocd.argoproj.io/sync-wave: '11'
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  deploymentTemplate:
+    metadata:
+      labels:
+        runtime: upbound-provider-family-aws
+    spec:
+      replicas: 1
+      selector:
+        matchLabels:
+          runtime: upbound-provider-family-aws
+      template:
+        metadata:
+          labels:
+            runtime: upbound-provider-family-aws
+        spec:
+          containers:
+          - name: package-runtime
+            args:
+            - --poll=1m
+            readinessProbe:
+              httpGet:
+                path: /readyz
+                port: 8081
+              periodSeconds: 5
+              timeoutSeconds: 3
+            resources:
+              requests:
+                cpu: 250m
+                memory: 512Mi
+              limits:
+                cpu: '1'
+                memory: 2Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault

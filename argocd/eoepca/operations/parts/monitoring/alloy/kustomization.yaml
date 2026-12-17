@@ -8,19 +8,6 @@ resources:
 
 configMapGenerator:
   - name: alloy-logs-config
-    options:
-      disableNameSuffixHash: true
+    namespace: operations
     files:
       - config.alloy=config.alloy
-
-replacements:
-  - source:
-      kind: ConfigMap
-      name: alloy-logs-config
-      fieldPath: data.config\.alloy
-    targets:
-      - select:
-          kind: DaemonSet
-          name: alloy-logs
-        fieldPaths:
-          - spec.template.metadata.annotations.eoepca-config-alloy

@@ -28,10 +28,9 @@ spec:
           # share /tmp and can remove each other's cache files.
           builtInTrivyServer: true
         compliance:
-          # Replace only the obsolete generic CIS profile. Keep the other
-          # compliance reports enabled with their chart-default schedule.
+          # Keep guidance profiles. CIS assessment requires a scanner that
+          # supports the cluster's Kubernetes version and distribution.
           specs:
-            - rke2-cis-1.24
             - k8s-nsa-1.0
             - k8s-pss-baseline-0.1
             - k8s-pss-restricted-0.1

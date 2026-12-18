@@ -1,4 +1,4 @@
-apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
+apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha3
 kind: Client
 metadata:
   name: application-hub
@@ -27,12 +27,12 @@ spec:
     webOrigins:
       - https://applicationhub.develop-v2.eoepca.org
     authorization:
-      - policyEnforcementMode: ENFORCING
-        decisionStrategy: UNANIMOUS
-        keepDefaults: true
-        allowRemoteResourceManagement: true
+      policyEnforcementMode: ENFORCING
+      decisionStrategy: UNANIMOUS
+      keepDefaults: true
+      allowRemoteResourceManagement: true
 ---
-apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
+apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha3
 kind: Client
 metadata:
   name: release-application-hub
@@ -62,7 +62,7 @@ spec:
       - '*'
     # fine-grained authz, matching RKE1: keepDefaults recreates keycloak's own permissive default policy/permission
     authorization:
-      - policyEnforcementMode: ENFORCING
-        decisionStrategy: UNANIMOUS
-        keepDefaults: true
-        allowRemoteResourceManagement: true
+      policyEnforcementMode: ENFORCING
+      decisionStrategy: UNANIMOUS
+      keepDefaults: true
+      allowRemoteResourceManagement: true

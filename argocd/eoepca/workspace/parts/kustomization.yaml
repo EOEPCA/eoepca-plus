@@ -9,11 +9,9 @@ resources:
   - kyverno-cloudferro-project-configs.yaml
   - workspace-default-storage-minio.yaml
   - kyverno-rbac-workspace-storage.yaml
-  - kyverno-rbac-workspace-apisix.yaml
   - route.yaml
   - route-datalabs.yaml
   - iam.yaml
-  - secret.yaml
   - certificate.yaml
   - referencegrant-gateway-certificate.yaml
 
@@ -28,19 +26,9 @@ patches:
           argocd.argoproj.io/sync-wave: "20"
           argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
   - target:
-      version: v1
-      kind: Secret
-    patch: |-
-      apiVersion: v1
-      kind: Secret
-      metadata:
-        name: workspace-registry-secret
-        annotations:
-          argocd.argoproj.io/sync-wave: "-20"
-  - target:
       group: .*keycloak.m.crossplane.io
     patch: |-
-      apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
+      apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha3
       kind: Client
       metadata:
         name: workspace-iam

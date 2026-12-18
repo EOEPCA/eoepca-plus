@@ -1,4 +1,4 @@
-apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
+apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha3
 kind: Client
 metadata:
   name: openeo-default-client
@@ -29,7 +29,7 @@ spec:
       - https://editor.develop-v2.eoepca.org
       - http://localhost:1410
 ---
-apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
+apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha3
 kind: Client
 metadata:
   name: openeo-public-demo
@@ -55,7 +55,7 @@ spec:
     webOrigins:
       - '/*'
 ---
-apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
+apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha3
 kind: Client
 metadata:
   name: openeo-public-test

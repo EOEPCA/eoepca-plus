@@ -1,4 +1,4 @@
-apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
+apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha3
 kind: Client
 metadata:
   name: workspace-api
@@ -20,8 +20,8 @@ spec:
     serviceAccountsEnabled: false
     oauth2DeviceAuthorizationGrantEnabled: true    
     rootUrl: https://workspace-api.develop-v2.eoepca.org
-    webOrigins: 
-      - '*'
+    webOrigins:
+      - https://workspace-api.develop-v2.eoepca.org
     validRedirectUris:
       - '*'
 ---

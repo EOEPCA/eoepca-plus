@@ -16,13 +16,6 @@ spec:
   destination:
     name: in-cluster
     namespace: workspace
-  ignoreDifferences:
-    - group: kyverno.io
-      kind: ClusterPolicy
-      jqPathExpressions:
-        - '.spec.emitWarning'
-        - '.spec.validationFailureAction'
-        - '.spec.rules[].skipBackgroundRequests'
   syncPolicy:
     automated:
       prune: true
@@ -33,5 +26,4 @@ spec:
       - CreateNamespace=true
       - PrunePropagationPolicy=foreground
       - PruneLast=true
-      - RespectIgnoreDifferences=true
       - ApplyOutOfSyncOnly=true

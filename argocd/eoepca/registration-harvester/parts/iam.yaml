@@ -1,4 +1,4 @@
-apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
+apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha3
 kind: Client
 metadata:
   name: registration-harvester
@@ -26,10 +26,10 @@ spec:
     webOrigins:
       - '/*'
     authorization:
-      - policyEnforcementMode: ENFORCING
-        decisionStrategy: UNANIMOUS
-        keepDefaults: true
-        allowRemoteResourceManagement: true
+      policyEnforcementMode: ENFORCING
+      decisionStrategy: UNANIMOUS
+      keepDefaults: true
+      allowRemoteResourceManagement: true
 ---
 apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
 kind: ClientServiceAccountRole

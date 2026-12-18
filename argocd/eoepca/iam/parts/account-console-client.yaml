@@ -3,7 +3,7 @@
 # This fixes the account console (relevant at least for Keycloak 26.6.3-26.7.2).
 # Nothing else should be changed, i.e., any required values should be set to their defaults.
 # This resource should be removed when Keycloak sets the Web origin correctly by default.
-apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha1
+apiVersion: openidclient.keycloak.m.crossplane.io/v1alpha3
 kind: Client
 metadata:
   name: account-console

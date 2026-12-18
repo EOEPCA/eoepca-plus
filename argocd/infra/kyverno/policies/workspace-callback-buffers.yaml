@@ -1,0 +1,40 @@
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: workspace-callback-buffers
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [configmaps]
+  matchConditions:
+    - name: workspace-namespace
+      expression: request.namespace.startsWith('ws-')
+    - name: generated-export-gateway
+      expression: >-
+        object.metadata.name == 'data-exports' && has(object.data) &&
+        'nginx.conf' in object.data &&
+        object.data['nginx.conf'].contains('    location / {\n') &&
+        object.data['nginx.conf'].contains('proxy_pass http://127.0.0.1:4180;') &&
+        !object.data['nginx.conf'].contains('location = /oauth2/callback')
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: >-
+          [JSONPatch{
+            op: 'replace',
+            path: '/data/nginx.conf',
+            value: object.data['nginx.conf'].replace('    location / {\n',
+              '    location = /oauth2/callback {\n' +
+              '      proxy_buffer_size 16k;\n' +
+              '      proxy_buffers 4 16k;\n' +
+              '      proxy_busy_buffers_size 32k;\n' +
+              '      proxy_set_header Host $http_host;\n' +
+              '      proxy_set_header X-Forwarded-Proto https;\n' +
+              '      proxy_pass http://127.0.0.1:4180;\n' +
+              '    }\n' +
+              '    location / {\n')
+          }]

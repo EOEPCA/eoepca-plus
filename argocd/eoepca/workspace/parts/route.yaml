@@ -7,18 +7,14 @@ metadata:
 spec:
   ingressClassName: apisix
   http:
-    - name: workspace-api-root-redirect
+    - name: workspace-api-landing
       match:
         hosts:
           - workspace-api.develop-v2.eoepca.org
         paths:
           - /
-      plugins:
-        - name: redirect
-          enable: true
-          config:
-            uri: /workspaces
-            ret_code: 302
+        methods:
+          - GET
       backends:
         - serviceName: workspace-r
           servicePort: 8181
@@ -91,6 +87,8 @@ spec:
             set_access_token_header: true
             access_token_in_authorization_header: true
             scope: openid roles
+            logout_path: /logout
+            post_logout_redirect_uri: https://workspace-api.develop-v2.eoepca.org/
             set_id_token_header: false
             set_userinfo_header: false
             client_id: workspace-api

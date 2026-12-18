@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: workspace-r
-          image: ghcr.io/versioneer-tech/workspace-r:v1.0.0-rc.6@sha256:6941b5e9232eee47c35a3d8e7bf586f1efd5c7ca4ec844c12ef0e1f94d7f4da6
+          image: ghcr.io/versioneer-tech/workspace-r:v1.0.0-rc.8@sha256:c5980e54bb6a821ef63503c06f909b8e2fe77d5745ba93b792895e221e3ed844
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false
@@ -77,6 +77,8 @@ spec:
               value: "true"
             - name: UI_MODE
               value: ui
+            - name: GATEWAY_LOGOUT_URL
+              value: /logout
             # Runtime files must use a writable filesystem.
             - name: TMPDIR
               value: /dev/shm

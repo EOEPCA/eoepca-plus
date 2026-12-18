@@ -22,6 +22,8 @@ spec:
     rootUrl: https://workspace-api.develop-v2.eoepca.org
     webOrigins:
       - https://workspace-api.develop-v2.eoepca.org
+    validPostLogoutRedirectUris:
+      - https://workspace-api.develop-v2.eoepca.org/
     validRedirectUris:
       - '*'
 ---

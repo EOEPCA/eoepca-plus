@@ -1,0 +1,84 @@
+image:
+  tag: "0.22.0@sha256:02fec267b22df867d46219b1b0a1a2480b34f4ccbca062c2bce5a2057ef02ed7"
+  args:
+    - eoepca_openeo:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - "80"
+    - --forwarded-allow-ips
+    - "*"
+    - --log-config
+    - /config/log_config.yaml
+stac:
+  apiUrl: "https://eoapi.develop-v2.eoepca.org/stac/"
+strategy:
+  type: Recreate
+database:
+  json:
+    # Keep the existing service store on pod restarts.
+    seed: ""
+env:
+  PYTHONPATH: /opt/eoepca
+  TITILER_OPENEO_DEFAULT_SERVICES_FILE: /app/services/eoapi.json
+  TITILER_OPENEO_CACHE_DISABLE: "true"
+  TITILER_OPENEO_API_CACHE_TILES: "private, no-store"
+  VSI_CACHE: "FALSE"
+  TITILER_OPENEO_API_ROOT_PATH: "/openeo/"
+auth:
+  method: "oidc"
+  oidc:
+    enabled: true
+    clientId: "eoapi"
+    scopes: "openid email profile s3_exports"
+    wellKnownUrl: "https://develop-v2.eoepca.org/iam/auth/realms/eoepca/.well-known/openid-configuration"
+    redirectUrl: "https://eoapi.develop-v2.eoepca.org/openeo/"
+podSecurityContext:
+  sysctls:
+    # TiTiler listens on TCP 80 as a non-root user. This pod-scoped
+    # sysctl makes low ports unprivileged, so the container needs no
+    # NET_BIND_SERVICE capability.
+    - name: net.ipv4.ip_unprivileged_port_start
+      value: "0"
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  runAsGroup: 1000
+  runAsNonRoot: true
+  runAsUser: 65532
+initContainerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsGroup: 65532
+  runAsNonRoot: true
+  runAsUser: 65532
+  seccompProfile:
+    type: RuntimeDefault
+resources:
+  requests:
+    cpu: "1"
+    memory: 2Gi
+  limits:
+    cpu: "1"
+    memory: 2Gi
+extraVolumes:
+  - name: raster-access
+    configMap:
+      name: titiler-stacapi-eoepca
+  - name: services
+    configMap:
+      name: titiler-openeo-services
+extraVolumeMounts:
+  - name: raster-access
+    mountPath: /opt/eoepca
+    readOnly: true
+  - name: services
+    mountPath: /app/services
+    readOnly: true

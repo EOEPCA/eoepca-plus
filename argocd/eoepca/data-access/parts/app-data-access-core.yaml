@@ -21,60 +21,11 @@ spec:
 
     - repoURL: https://github.com/sentinel-hub/titiler-openeo
       path: deployment/k8s/charts
-      targetRevision: titiler-openeo-chart-v3.0.1
+      targetRevision: 25f3a4823e922c42784c86cb56f0b856fc11918f # Chart 4.1.0
       helm:
         releaseName: eoapi-titiler-openeo
-        values: |
-          image:
-            tag: "v0.18.2"
-          stac:
-            apiUrl: "https://eoapi.develop-v2.eoepca.org/stac"
-            serviceStoreUrl: "/app/services/eoapi.json"
-          env:
-            TITILER_OPENEO_API_ROOT_PATH: "/openeo/"
-          auth:
-            method: "oidc"
-            oidc:
-              enabled: true
-              clientId: "eoapi"
-              wellKnownUrl: "https://develop-v2.eoepca.org/iam/auth/realms/eoepca/.well-known/openid-configuration"
-              redirectUrl: "https://eoapi.develop-v2.eoepca.org/openeo/"
-          podSecurityContext:
-            sysctls:
-              # TiTiler listens on TCP 80 as a non-root user. This pod-scoped
-              # sysctl makes low ports unprivileged, so the container needs no
-              # NET_BIND_SERVICE capability.
-              - name: net.ipv4.ip_unprivileged_port_start
-                value: "0"
-            seccompProfile:
-              type: RuntimeDefault
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            runAsGroup: 1000
-            runAsNonRoot: true
-            runAsUser: 65532
-          initContainerSecurityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            readOnlyRootFilesystem: true
-            runAsGroup: 65532
-            runAsNonRoot: true
-            runAsUser: 65532
-            seccompProfile:
-              type: RuntimeDefault
-          extraVolumes:
-            - name: services
-              configMap:
-                name: titiler-openeo-services
-          extraVolumeMounts:
-            - name: services
-              mountPath: /app/services
-              readOnly: true
+        valueFiles:
+          - $values/argocd/eoepca/data-access/parts/values/values-titiler-openeo.yaml
 
     - repoURL: https://stac-manager.ds.io/
       chart: stac-manager

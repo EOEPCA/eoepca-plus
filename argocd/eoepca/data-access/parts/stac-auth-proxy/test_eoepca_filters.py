@@ -810,3 +810,25 @@ class TestEditorConfigValidation:
             )
         warnings = [r for r in caplog.records if r.levelname == "WARNING"]
         assert not warnings, "disabled bypass should not warn about anything"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("audience", "roles", "allowed"), [
+    ("ws-alice", ["s3_rgb"], True),
+    ("eoapi", ["s3_rgb"], False),
+    ("ws-alice", ["s3_other"], False),
+])
+async def test_export_read_requires_matching_role_and_audience(audience, roles, allowed):
+    token = {
+        "azp": "eoapi",
+        "preferred_username": "ws-alice",
+        "aud": audience,
+        "resource_access": {"ws-alice": {"roles": roles}},
+    }
+    collection = "ws-alice.rgb"
+    context = {"req": _READ_REQ, "payload": token}
+    read = await CollectionsFilter()(context)
+    assert cql2_matches(read, {"id": collection}) is allowed
+
+    write = await CollectionsFilter()({"req": _WRITE_REQ, "payload": token})
+    assert not cql2_matches(write, {"id": collection})

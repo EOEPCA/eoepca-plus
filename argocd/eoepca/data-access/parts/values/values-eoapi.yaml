@@ -56,9 +56,13 @@ raster:
   enabled: true
   backend: stacapi
   stacapi:
+    image:
+      digest: sha256:b2226d730d9d9d57a202f3c8a669fc41ea657ef5fd3f80b5f4256836c3370214
     envVars:
       # Tiles may be user-specific: never cache them in shared caches
       TITILER_STACAPI_API_CACHECONTROL: "private, no-store"
+      TITILER_STACAPI_CACHE_DISABLE: "true"
+      VSI_CACHE: "FALSE"
   metrics:
     enabled: true
     serviceMonitor:
@@ -68,7 +72,6 @@ raster:
         release: kube-prometheus-stack  # match kube-prometheus-stack Prometheus serviceMonitorSelector
   ingress:
     path: "/raster"
-  overrideRootPath: "/"
   settings:
     podSecurityContext:
       runAsNonRoot: true
@@ -255,10 +258,21 @@ stac-auth-proxy:
     OIDC_DISCOVERY_URL: "https://develop-v2.eoepca.org/iam/auth/realms/eoepca/.well-known/openid-configuration"
     OIDC_DISCOVERY_INTERNAL_URL: "https://develop-v2.eoepca.org/iam/auth/realms/eoepca/.well-known/openid-configuration"
     COLLECTIONS_FILTER_CLS: stac_auth_proxy.eoepca_filters:CollectionsFilter
+    COLLECTIONS_FILTER_PATH: ^/collections(/[^/]+(/queryables)?)?/?$
     ITEMS_FILTER_CLS: stac_auth_proxy.eoepca_filters:ItemsFilter
     ALLOWED_JWT_AUDIENCES: eoapi
     STAC_EDITOR_CLIENT_IDS: eoapi,registration-harvester
     STAC_EDITOR_ROLE: stac_editor
+    DEFAULT_PUBLIC: "true"
+    PRIVATE_ENDPOINTS: |
+      {
+        "^/collections/[^/]*[.][^/]*(/.*)?$": ["GET"],
+        "^/collections$": ["POST"],
+        "^/collections/([^/]+)$": ["PUT", "PATCH", "DELETE"],
+        "^/collections/([^/]+)/items$": ["POST"],
+        "^/collections/([^/]+)/items/([^/]+)$": ["PUT", "PATCH", "DELETE"],
+        "^/collections/([^/]+)/bulk_items$": ["POST"]
+      }
     PUBLIC_ENDPOINTS: |
       {
         "^/$": ["GET"],
@@ -321,7 +335,7 @@ browser:
       runAsNonRoot: true
       runAsUser: 101
       runAsGroup: 101
-  catalogUrl: "https://eoapi.develop-v2.eoepca.org/stac"
+  catalogUrl: "https://eoapi.develop-v2.eoepca.org/stac/"
   catalogTitle: "EOEPCA Data Catalog"
   catalogImage: "https://eoepca.org/media_portal/images/eoepca_logo_no_bg.original.png"
   footerLinks:
@@ -334,6 +348,7 @@ browser:
     openIdConnectUrl: "https://develop-v2.eoepca.org/iam/auth/realms/eoepca/.well-known/openid-configuration"
     oidcConfig:
       client_id: "eoapi"
+      scope: "openid profile"
       redirect_uri: "https://eoapi.develop-v2.eoepca.org/browser/auth"
 
 docServer:

@@ -1,0 +1,136 @@
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: stac-api-session
+  namespace: data-access
+  annotations:
+    argocd.argoproj.io/sync-wave: "-21"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  length: 48
+  digits: 12
+  symbols: 0
+  allowRepeat: true
+  noUpper: false
+  secretKeys:
+    - session.secret
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: stac-api-session
+  namespace: data-access
+spec:
+  refreshPolicy: CreatedOnce
+  target:
+    name: stac-api-session
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: stac-api-session
+---
+apiVersion: apisix.apache.org/v2
+kind: ApisixPluginConfig
+metadata:
+  name: stac-api-session
+  namespace: data-access
+spec:
+  ingressClassName: apisix
+  plugins:
+    - name: openid-connect
+      enable: true
+      secretRef: stac-api-session
+      config:
+        discovery: https://develop-v2.eoepca.org/iam/auth/realms/eoepca/.well-known/openid-configuration
+        client_id: eoapi
+        client_secret: ""
+        token_endpoint_auth_method: none
+        bearer_only: false
+        use_pkce: true
+        use_jwks: true
+        ssl_verify: true
+        timeout: 10
+        scope: openid profile s3_exports
+        redirect_uri: https://eoapi.develop-v2.eoepca.org/stac/auth/callback
+        logout_path: /stac/auth/logout
+        post_logout_redirect_uri: https://eoapi.develop-v2.eoepca.org/stac/
+        set_access_token_header: true
+        access_token_in_authorization_header: true
+        set_id_token_header: false
+        set_userinfo_header: false
+        session:
+          cookie_name: stac_api_session
+          cookie_path: /stac/
+          cookie_secure: true
+          cookie_http_only: true
+          cookie_same_site: Lax
+          absolute_timeout: 28800
+          idling_timeout: 3600
+          rolling_timeout: 3600
+    - name: proxy-rewrite
+      enable: true
+      config:
+        headers:
+          set:
+            X-Forwarded-Port: "443"
+    - name: response-rewrite
+      enable: true
+      config:
+        headers:
+          set:
+            Cache-Control: private, no-store
+---
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
+  name: stac-api-session
+  namespace: data-access
+spec:
+  ingressClassName: apisix
+  http:
+    - name: private-stac-navigation
+      priority: 110
+      match:
+        hosts:
+          - eoapi.develop-v2.eoepca.org
+        paths:
+          - /stac/collections/*
+        methods:
+          - GET
+        exprs:
+          # Match the private collection GET rule in the STAC auth proxy.
+          - subject:
+              scope: Path
+            op: RegexMatch
+            value: ^/stac/collections/[^/]*[.][^/]*(/.*)?$
+          - subject:
+              scope: Header
+              name: Accept
+            op: RegexMatch
+            value: text/html
+          # Browser fetches still use the STAC API's Bearer challenge.
+          - subject:
+              scope: Header
+              name: Sec-Fetch-Mode
+            op: Equal
+            value: navigate
+      plugin_config_name: stac-api-session
+      backends:
+        - serviceName: eoapi-stac-auth-proxy
+          servicePort: 8080
+    - name: stac-session-control
+      priority: 110
+      match:
+        hosts:
+          - eoapi.develop-v2.eoepca.org
+        paths:
+          - /stac/auth/callback
+          - /stac/auth/logout
+        methods:
+          - GET
+      plugin_config_name: stac-api-session
+      backends:
+        - serviceName: eoapi-stac-auth-proxy
+          servicePort: 8080

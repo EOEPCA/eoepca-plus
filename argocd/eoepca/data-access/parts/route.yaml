@@ -255,6 +255,12 @@ spec:
       - /stac/
       - /stac/*
     plugins:
+    - name: proxy-rewrite
+      enable: true
+      config:
+        headers:
+          set:
+            X-Forwarded-Port: "443"
     - name: cors
       enable: true
   - name: docs-redirect

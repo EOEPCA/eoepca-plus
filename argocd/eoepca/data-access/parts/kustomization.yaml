@@ -4,10 +4,12 @@ resources:
   - storage-geoparquet-exporter.yaml
   - iam.yaml
   - route.yaml
+  - stac-api-session.yaml
   - eso-pgo.yaml
   - deployment-synthetic-api-check.yaml
   - podmonitor-synthetic-api-check.yaml
   - servicemonitor-stac-auth-proxy.yaml
+  - networkpolicy-stac.yaml
 
 configMapGenerator:
   - name: stac-auth-proxy-filters

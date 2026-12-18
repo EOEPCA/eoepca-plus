@@ -8,17 +8,10 @@ metadata:
     eoepca/app-name: openeo-web-editor
 spec:
   project: eoepca
-  sources:
-    - repoURL: https://eoepca.github.io/helm-charts-dev/
-      chart: openeo-web-editor
-      targetRevision: 0.2.0
-      helm:
-        releaseName: openeo-web-editor
-        valueFiles:
-          - $values/argocd/eoepca/openeo-web-editor/values-openeo-web-editor.yaml
-    - repoURL: https://github.com/EOEPCA/eoepca-plus
-      targetRevision: deploy-develop
-      ref: values
+  source:
+    repoURL: https://github.com/EOEPCA/eoepca-plus
+    targetRevision: deploy-develop
+    path: argocd/eoepca/openeo-web-editor/parts
   destination:
     name: in-cluster
     namespace: openeo-web-editor

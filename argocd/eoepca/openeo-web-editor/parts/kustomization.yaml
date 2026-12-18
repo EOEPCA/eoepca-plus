@@ -1,0 +1,10 @@
+resources:
+  - deployment.yaml
+  - service.yaml
+  - route.yaml
+
+configMapGenerator:
+  - name: openeo-web-editor-config
+    namespace: openeo-web-editor
+    files:
+      - default.conf=nginx.conf

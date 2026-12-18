@@ -1,0 +1,34 @@
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
+  name: openeo-web-editor
+  namespace: openeo-web-editor
+spec:
+  ingressClassName: apisix
+  http:
+    - name: editor-redirect
+      backends:
+        - serviceName: openeo-web-editor
+          servicePort: 80
+      match:
+        hosts:
+          - eoapi.develop-v2.eoepca.org
+        paths:
+          - /editor
+      plugins:
+        - name: redirect
+          enable: true
+          config:
+            uri: /editor/
+            # Keep the OIDC response and the selected backend through the redirect.
+            append_query_string: true
+    - name: editor
+      backends:
+        - serviceName: openeo-web-editor
+          servicePort: 80
+      match:
+        hosts:
+          - eoapi.develop-v2.eoepca.org
+        paths:
+          - /editor/
+          - /editor/*

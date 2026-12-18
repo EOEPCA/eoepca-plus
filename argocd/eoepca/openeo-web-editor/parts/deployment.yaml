@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openeo-web-editor
+  namespace: openeo-web-editor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openeo-web-editor
+  template:
+    metadata:
+      labels:
+        app: openeo-web-editor
+    spec:
+      containers:
+        - name: openeo-web-editor
+          image: docker.io/eoepca/processing-editor:sha-b2c2441@sha256:67a2a54dff4ef1541c873c2dc761e6896736de9ec2e90fc9279ffd7e2b58382b
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /editor/
+              port: 80
+          volumeMounts:
+            - name: configuration
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+              readOnly: true
+      volumes:
+        - name: configuration
+          configMap:
+            name: openeo-web-editor-config

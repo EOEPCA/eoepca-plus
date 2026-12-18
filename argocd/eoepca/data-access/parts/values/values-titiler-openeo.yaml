@@ -32,7 +32,7 @@ auth:
     clientId: "eoapi"
     scopes: "openid email profile s3_exports"
     wellKnownUrl: "https://develop-v2.eoepca.org/iam/auth/realms/eoepca/.well-known/openid-configuration"
-    redirectUrl: "https://eoapi.develop-v2.eoepca.org/openeo/"
+    redirectUrl: "https://eoapi.develop-v2.eoepca.org/editor/"
 podSecurityContext:
   sysctls:
     # TiTiler listens on TCP 80 as a non-root user. This pod-scoped

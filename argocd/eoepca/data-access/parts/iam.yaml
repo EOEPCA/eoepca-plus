@@ -205,4 +205,6 @@ spec:
     name: selected-role-audiences
     protocol: openid-connect
     protocolMapper: oidc-audience-resolve-mapper
-    config: {}
+    config:
+      access.token.claim: 'true'
+      introspection.token.claim: 'true'

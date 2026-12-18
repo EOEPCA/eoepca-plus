@@ -1,0 +1,96 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: eoapi-workspace-origins
+  namespace: workspace
+rules:
+  - apiGroups: [versioneer.at]
+    resources: [datalabs]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: eoapi-workspace-origins
+  namespace: workspace
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: eoapi-workspace-origins
+subjects:
+  - kind: ServiceAccount
+    name: kyverno-admission-controller
+    namespace: kyverno-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: eoapi-workspace-origins
+rules:
+  - apiGroups: [apiextensions.crossplane.io]
+    resources: [environmentconfigs]
+    resourceNames: [datalab]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: eoapi-workspace-origins
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: eoapi-workspace-origins
+subjects:
+  - kind: ServiceAccount
+    name: kyverno-admission-controller
+    namespace: kyverno-system
+---
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: eoapi-workspace-origins
+spec:
+  # Inject settings on Pods so Argo CD owns the Deployment templates.
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [pods]
+  matchConditions:
+    - name: eoapi-workspace-consumer
+      expression: >-
+        object.metadata.namespace == 'data-access' &&
+        (object.metadata.?labels[?'app'].orValue('') in ['eoapi-browser', 'eoapi-raster'] ||
+          (object.metadata.?labels[?'app.kubernetes.io/name'].orValue('') == 'titiler-openeo' &&
+           object.metadata.?labels[?'app.kubernetes.io/component'].orValue('') == 'api'))
+  variables:
+    - name: environment
+      expression: resource.Get('apiextensions.crossplane.io/v1beta1', 'environmentconfigs', '', 'datalab').data
+    - name: workspaceHosts
+      expression: >-
+        dyn(resource.List('versioneer.at/v1', 'datalabs', 'workspace').items)
+          .filter(lab, !has(lab.metadata.deletionTimestamp) &&
+            string(lab.metadata.name).matches('^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$') &&
+            lab.?spec.?s3.?exports.orValue({}).size() > 0 &&
+            lab.?status.?conditions.orValue([]).exists(c, c.type == 'Ready' && c.status == 'True'))
+          .map(lab, string(lab.metadata.name) + '.' + string(variables.environment.ingress.domain))
+    - name: settings
+      expression: >-
+        {
+          'EOEPCA_WORKSPACE_ORIGINS': variables.workspaceHosts.map(host, 'https://' + host).join(' '),
+          'EOEPCA_WORKSPACE_ISSUER': string(variables.environment.iam.issuerURL),
+          'SB_allowedDomains': '[' + variables.workspaceHosts.map(host, '"' + host + '"').join(',') + ']'
+        }
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{spec: Object.spec{containers: object.spec.containers
+            .filter(c, c.name in ['raster', 'titiler-openeo', 'browser'])
+            .map(c, Object.spec.containers{
+              name: c.name,
+              env: (c.name == 'browser' ? ['SB_allowedDomains'] :
+                ['EOEPCA_WORKSPACE_ORIGINS', 'EOEPCA_WORKSPACE_ISSUER'])
+                  .map(key, Object.spec.containers.env{name: key, value: variables.settings[key]})
+            })}}

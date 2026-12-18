@@ -1,5 +1,6 @@
 from typing import Literal, Optional
 import dataclasses
+import json
 import logging
 import os
 import re
@@ -7,7 +8,20 @@ import re
 logger = logging.getLogger(__name__)
 
 _SAFE_PREFIX_RE = re.compile(r"^[A-Za-z0-9_\-]+$")
+_WORKSPACE_PREFIX = os.environ.get("WORKSPACE_PREFIX", "ws-").strip()
+if not re.fullmatch(r"[a-z0-9-]+", _WORKSPACE_PREFIX):
+    raise ValueError("WORKSPACE_PREFIX must contain lowercase letters, digits or hyphens")
+_WORKSPACE_ID_RE = re.compile(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?")
+_EXPORT_ROLE_RE = re.compile(r"s3_([a-z0-9][a-z0-9-]{1,38}[a-z0-9])")
+_COLLECTION_ROLES = json.loads(os.environ.get("STAC_COLLECTION_ROLES", "{}"))
+if (not isinstance(_COLLECTION_ROLES, dict)
+        or any(not isinstance(collection, str) or not collection
+               or not isinstance(rule, dict) or set(rule) != {"client", "role"}
+               or any(not isinstance(rule[key], str) or not rule[key] for key in rule)
+               for collection, rule in _COLLECTION_ROLES.items())):
+    raise ValueError("STAC_COLLECTION_ROLES must map collection IDs to a client and role")
 
+_ITEM_WRITER_ROLE_PREFIX = "stac_item_writer:"
 _STAC_EDITOR_ROLE = os.environ.get("STAC_EDITOR_ROLE", "stac_editor").strip()
 _STAC_EDITOR_CLIENT_IDS = frozenset(
     cid.strip()
@@ -78,7 +92,7 @@ def _token_has_stac_editor(token: dict) -> bool:
     if not _STAC_EDITOR_ROLE:
         return False
     azp = token.get("azp")
-    if azp not in _STAC_EDITOR_CLIENT_IDS:
+    if not isinstance(azp, str) or azp not in _STAC_EDITOR_CLIENT_IDS:
         return False
     ra = token.get("resource_access")
     if not isinstance(ra, dict):
@@ -91,6 +105,23 @@ def _token_has_stac_editor(token: dict) -> bool:
         if isinstance(roles, list) and _STAC_EDITOR_ROLE in roles:
             return True
     return False
+
+
+def _writable_item_collections(token: dict) -> set[str]:
+    client = token.get("azp")
+    if not isinstance(client, str) or client not in _STAC_EDITOR_CLIENT_IDS:
+        return set()
+    resources = token.get("resource_access")
+    entry = resources.get(client) if isinstance(resources, dict) else None
+    roles = entry.get("roles") if isinstance(entry, dict) else None
+    if not isinstance(roles, list):
+        return set()
+    return {
+        role[len(_ITEM_WRITER_ROLE_PREFIX):]
+        for role in roles
+        if isinstance(role, str) and role.startswith(_ITEM_WRITER_ROLE_PREFIX)
+        and len(role) > len(_ITEM_WRITER_ROLE_PREFIX)
+    }
 
 
 def get_cql2_filters(
@@ -143,7 +174,7 @@ def get_cql2_filters(
         allowed_prefixes = set()
 
         # Users can read/write any collection prefixed with their username
-        if user_id := token.get("preferred_username"):
+        if isinstance(user_id := token.get("preferred_username"), str) and user_id:
             allowed_prefixes.add(user_id)
         else:
             logger.warning("No 'preferred_username' claim found in token")
@@ -159,7 +190,7 @@ def get_cql2_filters(
             else:
                 for name in group_names:
                     # We expect group names in the format of '/dss/{group_prefix}(-ro)?'
-                    if not name.startswith("/dss/"):
+                    if not isinstance(name, str) or not name.startswith("/dss/"):
                         logger.debug("Ignoring group '%s': missing /dss/ prefix", name)
                         continue
 
@@ -195,11 +226,53 @@ def get_cql2_filters(
 
     # Combine policies with OR, as any policy being true should allow access
     # If no policies, return a filter that denies all access
-    if not policies:
-        return {"op": "=", "args": [1, 0]}
-    if len(policies) == 1:
-        return policies[0]
-    return {"op": "or", "args": policies}
+    general = {"op": "or", "args": policies} if len(policies) > 1 else (
+        policies[0] if policies else {"op": "=", "args": [1, 0]}
+    )
+    # Reserve workspace IDs so username and group prefixes cannot bypass export roles.
+    general = {"op": "and", "args": [general,
+        {"op": "not", "args": [{"op": "like", "args": [
+            {"property": collection_prop}, f"{_WORKSPACE_PREFIX}%.%",
+        ]}]}, *[
+        {"op": "not", "args": [{"op": "=", "args": [
+            {"property": collection_prop}, collection,
+        ]}]} for collection in sorted(_COLLECTION_ROLES)
+    ]]}
+    readable_exports = set()
+    if token and not is_write:
+        audiences = token.get("aud", [])
+        if isinstance(audiences, str):
+            audiences = [audiences]
+        resources = token.get("resource_access", {})
+        for collection, rule in sorted(_COLLECTION_ROLES.items()):
+            entry = resources.get(rule["client"], {}) if isinstance(resources, dict) else {}
+            roles = entry.get("roles", []) if isinstance(entry, dict) else []
+            if (isinstance(audiences, list) and rule["client"] in audiences
+                    and isinstance(roles, list) and rule["role"] in roles):
+                readable_exports.add(collection)
+        if isinstance(audiences, list) and isinstance(resources, dict):
+            for client, entry in resources.items():
+                if (not isinstance(client, str) or not client.startswith(_WORKSPACE_PREFIX)
+                        or not _WORKSPACE_ID_RE.fullmatch(client) or client not in audiences
+                        or not isinstance(entry, dict) or not isinstance(entry.get("roles"), list)):
+                    continue
+                for role in entry["roles"]:
+                    match = _EXPORT_ROLE_RE.fullmatch(role) if isinstance(role, str) else None
+                    if match:
+                        collection = f"{client}.{match[1]}"
+                        if collection not in _COLLECTION_ROLES:
+                            readable_exports.add(collection)
+    role_policies = [
+        {"op": "=", "args": [{"property": collection_prop}, collection]}
+        for collection in sorted(readable_exports)
+    ]
+    # Item write roles grant access to one collection ID each.
+    if is_write and collection_prop == "collection" and token:
+        role_policies.extend(
+            {"op": "=", "args": [{"property": collection_prop}, collection]}
+            for collection in sorted(_writable_item_collections(token))
+        )
+    return {"op": "or", "args": [general, *role_policies]} if role_policies else general
 
 
 def is_write_request(req: dict) -> bool:
@@ -231,11 +304,21 @@ class CollectionsFilter:
         token = context.get("payload")
         if not token:
             logger.debug("No token found in context, unauthenticated access")
-        return get_cql2_filters(
+        policy = get_cql2_filters(
             collection_prop="id",
             is_write=is_write_request(context["req"]),
             token=token,
         )
+        queryables = re.fullmatch(r"/collections/([^/]+)/queryables/?", context["req"].get("path", ""))
+        if queryables:
+            from cql2 import Expr
+            from fastapi import HTTPException
+
+            # A schema has no collection ID for the response filter to check.
+            if not Expr(policy).matches({"id": queryables[1]}):
+                raise HTTPException(404, "Collection not found")
+            return {"op": "=", "args": [1, 1]}
+        return policy
 
 
 @dataclasses.dataclass

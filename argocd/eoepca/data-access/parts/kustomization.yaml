@@ -22,6 +22,8 @@ configMapGenerator:
       disableNameSuffixHash: true
     files:
       - eoepca_raster.py=titiler-stacapi/eoepca_raster.py
+      - eoepca_openeo.py=raster-access/eoepca_openeo.py
+      - export_access.py=raster-access/export_access.py
   - name: titiler-openeo-services
     options:
       disableNameSuffixHash: true

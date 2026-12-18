@@ -56,12 +56,9 @@ raster:
   enabled: true
   backend: stacapi
   stacapi:
+    stacApiUrl: https://eoapi.develop-v2.eoepca.org/stac/
     image:
       digest: sha256:b2226d730d9d9d57a202f3c8a669fc41ea657ef5fd3f80b5f4256836c3370214
-    # EOEPCA module on top of the stock image (parts/titiler-stacapi/eoepca_raster.py):
-    # forwards the caller's token to stac-auth-proxy and reads s3://ws-*/ assets
-    # through one of the caller's workspace Data S3 endpoints with the caller's
-    # token (own/member workspaces, extra buckets and granted buckets).
     command:
       - "uvicorn"
       - "eoepca_raster:app"
@@ -71,9 +68,9 @@ raster:
       # Tiles may be user-specific: never cache them in shared caches
       TITILER_STACAPI_API_CACHECONTROL: "private, no-store"
       TITILER_STACAPI_CACHE_DISABLE: "true"
+      TITILER_STACAPI_API_ROOT_PATH: "/raster"
       VSI_CACHE: "FALSE"
       PYTHONPATH: "/opt/eoepca"
-      EOEPCA_WS_DATA_DOMAIN: "lab.develop-v2.eoepca.org"
   metrics:
     enabled: true
     serviceMonitor:
@@ -368,7 +365,7 @@ browser:
     openIdConnectUrl: "https://develop-v2.eoepca.org/iam/auth/realms/eoepca/.well-known/openid-configuration"
     oidcConfig:
       client_id: "eoapi"
-      scope: "openid profile"
+      scope: "openid profile s3_exports"
       redirect_uri: "https://eoapi.develop-v2.eoepca.org/browser/auth"
 
 docServer:
